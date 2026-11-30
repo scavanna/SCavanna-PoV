@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Confianza del directorio — Briefing CISO, riesgos, ensayo y tracker 21 días</title>
+<style>
+:root {
+  --ink:#0f172a; --muted:#334155; --line:#cbd5e1; --bg:#f1f5f9; --card:#fff;
+  --navy:#0b1f33; --wine:#9a1a41; --accent:#1e3a5f; --ok:#14532d; --warn:#854d0e;
+  --bad:#9f1239; --info:#1e3a8a; --purp:#6b21a8; --chip:#e2e8f0;
+  --focus:#0ea5e9; --radius:10px;
+  --font:"Segoe UI",Calibri,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink:#e8eef7; --muted:#94a3b8; --line:#334155; --bg:#0b1220; --card:#111827;
+    --navy:#050b14; --chip:#1e293b; --focus:#38bdf8;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation: none !important; transition: none !important; }
+}
+body { margin:0; font-family:var(--font); color:var(--ink); background:var(--bg); line-height:1.5; }
+a { color:#1d4ed8; }
+.skip {
+  position:absolute; left:-999px; top:0; background:#fff; color:#000; padding:.6rem 1rem; z-index:100;
+}
+.skip:focus { left:8px; top:8px; outline:3px solid var(--focus); }
+header.app {
+  position:sticky; top:0; z-index:50; background:var(--navy); color:#fff;
+  border-bottom:3px solid var(--wine); padding:.55rem 1rem .45rem;
+}
+header.app h1 { font-size:1.05rem; margin:0; }
+header.app .sub { font-size:.78rem; opacity:.85; margin:.15rem 0 .45rem; }
+nav.tabs { display:flex; flex-wrap:wrap; gap:.3rem; }
+nav.tabs [role="tab"] {
+  background:#13283f; color:#e2e8f0; border:1px solid #334155; border-radius:999px;
+  padding:.35rem .8rem; cursor:pointer; font:inherit; font-size:.8rem;
+}
+nav.tabs [role="tab"][aria-selected="true"] { background:var(--wine); border-color:var(--wine); color:#fff; }
+nav.tabs [role="tab"]:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline:3px solid var(--focus); outline-offset:2px;
+}
+main { max-width:1280px; margin:0 auto; padding:1rem 1rem 4rem; }
+.panel[hidden] { display:none !important; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.65rem; margin:1rem 0; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:.8rem 1rem; }
+.kpi b { display:block; font-size:1.4rem; }
+.kpi span { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.15rem; margin:.8rem 0; }
+.card h2 { margin:.1rem 0 .5rem; font-size:1.15rem; }
+.lede { color:var(--muted); }
+.callout { border-left:4px solid var(--wine); padding:.2rem 0 .2rem .85rem; margin:.7rem 0; }
+.callout.warn { border-color:var(--warn); }
+.callout.ok { border-color:var(--ok); }
+.chip { display:inline-block; font-size:.72rem; padding:.1rem .45rem; border-radius:999px; background:var(--chip); border:1px solid var(--line); margin:0 .15rem .15rem 0; }
+.chip.crit { background:#ffe4e6; color:var(--bad); border-color:#fecdd3; }
+.chip.alta { background:#fef3c7; color:var(--warn); border-color:#fde68a; }
+.chip.media { background:#dbeafe; color:var(--info); border-color:#bfdbfe; }
+.chip.ej { background:#dcfce7; color:var(--ok); }
+.chip.ver { background:#f3e8ff; color:var(--purp); }
+.chip.p0 { background:#9f1239; color:#fff; border:0; }
+.chip.p1 { background:#c2410c; color:#fff; border:0; }
+.chip.p2 { background:#a16207; color:#fff; border:0; }
+.filters, .toolbar, .meta { display:flex; flex-wrap:wrap; gap:.45rem; margin:.55rem 0; align-items:end; }
+.filters label, .meta label { font-size:.72rem; color:var(--muted); display:flex; flex-direction:column; gap:.15rem; }
+input, select, button, textarea {
+  font:inherit; font-size:.85rem; padding:.35rem .5rem; border-radius:8px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink);
+}
+.toolbar button, .filters button, button.primary { background:var(--accent); color:#fff; border:0; cursor:pointer; }
+button.ghost { background:#64748b; color:#fff; border:0; cursor:pointer; }
+table.trk { width:100%; border-collapse:collapse; font-size:.8rem; }
+table.trk th { text-align:left; background:var(--accent); color:#fff; padding:.45rem .5rem; position:sticky; top:0; }
+table.trk td { border-bottom:1px solid var(--line); padding:.4rem .45rem; vertical-align:top; }
+table.trk tbody tr:hover td { background:color-mix(in srgb, var(--chip) 55%, transparent); }
+table.trk tbody tr:focus-within td { outline:2px solid var(--focus); outline-offset:-2px; }
+.err { color:var(--bad); font-size:.75rem; display:block; }
+.bar { height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin-top:.3rem; }
+.bar > i { display:block; height:100%; background:var(--wine); }
+details.sec { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); margin:.45rem 0; }
+details.sec > summary { cursor:pointer; padding:.65rem 1rem; font-weight:650; }
+details.sec .inner { padding:0 1rem 1rem; }
+.essay h2 { font-size:1.15rem; }
+.essay table { width:100%; border-collapse:collapse; font-size:.82rem; }
+.essay th, .essay td { border:1px solid var(--line); padding:.35rem .45rem; }
+.toc a { display:inline-block; margin:.15rem .4rem .15rem 0; }
+dialog { border:1px solid var(--line); border-radius:12px; padding:0; max-width:720px; width:calc(100% - 2rem); background:var(--card); color:var(--ink); }
+dialog::backdrop { background:rgba(15,23,42,.55); }
+.dlg { padding:1rem 1.1rem 1.2rem; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+footer.note { font-size:.78rem; color:var(--muted); margin-top:2rem; border-top:1px solid var(--line); padding-top:.8rem; }
+@media print {
+  header.app, .filters, .toolbar, .skip { display:none !important; }
+  .panel[hidden] { display:block !important; page-break-after:always; }
+  table.trk th { position:static; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="app">
+  <h1 id="app-title">Confianza del directorio — AD DS y Microsoft Entra ID</h1>
+  <p class="sub">Artefacto desensibilizado. Briefing CISO, riesgos, criterios de cierre, ensayo y tracker. No es oferta comercial.</p>
+  <nav class="tabs" role="tablist" aria-label="Secciones del artefacto">
+    <button type="button" role="tab" id="tab-uso" aria-controls="panel-uso" aria-selected="true">Uso y datos</button>
+    <button type="button" role="tab" id="tab-ciso" aria-controls="panel-ciso" aria-selected="false" tabindex="-1">Briefing CISO</button>
+    <button type="button" role="tab" id="tab-riesgos" aria-controls="panel-riesgos" aria-selected="false" tabindex="-1">Riesgos y prioridades</button>
+    <button type="button" role="tab" id="tab-tracker" aria-controls="panel-tracker" aria-selected="false" tabindex="-1">Tracker 21 días</button>
+    <button type="button" role="tab" id="tab-cadencia" aria-controls="panel-cadencia" aria-selected="false" tabindex="-1">Cadencia</button>
+    <button type="button" role="tab" id="tab-verifica" aria-controls="panel-verifica" aria-selected="false" tabindex="-1">Otras áreas</button>
+    <button type="button" role="tab" id="tab-geo" aria-controls="panel-geo" aria-selected="false" tabindex="-1">Mapeo GEO</button>
+    <button type="button" role="tab" id="tab-ensayo" aria-controls="panel-ensayo" aria-selected="false" tabindex="-1">Ensayo</button>
+    <button type="button" role="tab" id="tab-refs" aria-controls="panel-refs" aria-selected="false" tabindex="-1">Referencias</button>
+  </nav>
+</header>
+<main id="contenido">
+<p class="sr" id="live" aria-live="polite"></p>
+
+<section id="panel-uso" class="panel" role="tabpanel" aria-labelledby="tab-uso">
+  <article class="card">
+    <h2>Instrucciones de uso</h2>
+    <p class="lede">Este archivo HTML es autocontenido. No envía datos a ningún servidor. El progreso del cliente se guarda en este navegador (localStorage) y se puede exportar a un archivo JSON o CSV para copias, otra máquina u otro operador.</p>
+    <div class="callout warn">
+      <p><strong>Desensibilización.</strong> No escriba el nombre legal del cliente, TPID, cuentas, IOCs ni topología. Use un alias interno (por ejemplo «Cliente A / bosque prod»). El HTML se puede reutilizar; el JSON de estado es el único archivo que debe tratarse como dato de trabajo.</p>
+    </div>
+    <ol>
+      <li>Abra el HTML en Edge o Chrome (archivo local o SharePoint). Si el navegador bloquea localStorage en <code>file://</code>, sirva el archivo desde OneDrive/SharePoint o use «Cargar JSON» en cada sesión.</li>
+      <li>En esta pestaña, complete <strong>alias del cliente</strong>, <strong>accountable IAM</strong> y <strong>fecha de inicio</strong> (también están en Tracker).</li>
+      <li>El CISO nombra al accountable (P-01). Sin nombre el sprint no empezó.</li>
+      <li>Trabaje el Tracker 21 días. Completado/Verificado exige evidencia (≥12 caracteres: ticket, export, acta). No Aplica exige fecha de caducidad del riesgo.</li>
+      <li>Las filas <em>Verifica IAM</em> las ejecuta otra área; IAM solo registra evidencia de que ocurrieron.</li>
+      <li>Exporte JSON al final de cada jornada (copia de trabajo). Importe ese JSON en otro PC o para restaurar.</li>
+      <li>El día 21: críticas abiertas = 0 y verificaciones sin evidencia = 0. El informe de 3 páginas no incluye assessments sin remediación.</li>
+    </ol>
+  </article>
+  <article class="card">
+    <h2>Identificación del trabajo (sin datos nominados)</h2>
+    <div class="meta">
+      <label>Alias del cliente (desensibilizado)
+        <input type="text" id="orgAlias" maxlength="80" placeholder="p. ej. Cliente A — bosque prod" autocomplete="off" />
+      </label>
+      <label>Accountable IAM
+        <input type="text" id="ownerNameUso" maxlength="80" placeholder="Nombre y área" autocomplete="name" />
+      </label>
+      <label>Fecha inicio sprint
+        <input type="date" id="startDateUso" />
+      </label>
+    </div>
+    <p id="dataStatus" class="lede" role="status"></p>
+  </article>
+  <article class="card">
+    <h2>Carga y descarga de datos del cliente</h2>
+    <p>Hay tres formatos. El JSON es la copia completa del estado. El CSV es para editar en Excel y volver a cargar. La plantilla CSV solo trae IDs y columnas vacías.</p>
+    <div class="toolbar">
+      <button type="button" class="primary" id="btnExportJson">Descargar JSON (estado completo)</button>
+      <button type="button" class="primary" id="btnExportCsvUso">Descargar CSV (progreso)</button>
+      <button type="button" class="ghost" id="btnTplCsv">Descargar plantilla CSV vacía</button>
+    </div>
+    <div class="toolbar">
+      <label class="primary" style="padding:.4rem .7rem; cursor:pointer; color:#fff;">Cargar JSON
+        <input type="file" id="fileJson" accept=".json,application/json" class="sr" />
+      </label>
+      <label class="ghost" style="padding:.4rem .7rem; cursor:pointer; color:#fff;">Cargar CSV
+        <input type="file" id="fileCsv" accept=".csv,text/csv" class="sr" />
+      </label>
+    </div>
+    <p class="lede">Al cargar JSON se <strong>reemplaza</strong> el estado local (con confirmación). Al cargar CSV se <strong>fusiona</strong> por ID: solo se actualizan filas cuyo ID existe (P-01…P-32, CAD-*). Filas desconocidas se ignoran y se listan.</p>
+    <h3>Columnas del CSV</h3>
+    <table class="essay">
+      <caption class="sr">Esquema CSV</caption>
+      <thead><tr><th scope="col">Columna</th><th scope="col">Obligatoria</th><th scope="col">Valores</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>Sí</td><td>P-01 … P-32 o CAD-D-01 … CAD-AH-03</td></tr>
+        <tr><td><code>estado</code></td><td>No</td><td>Pendiente, En Progreso, Completado, Bloqueado, No Aplica, Verificado</td></tr>
+        <tr><td><code>responsable</code></td><td>No</td><td>Persona (no el nombre del cliente)</td></tr>
+        <tr><td><code>evidencia</code></td><td>Sí si Completado/Verificado</td><td>Ticket, export o acta (≥12 caracteres)</td></tr>
+        <tr><td><code>verificacion</code></td><td>No (filas Verifica IAM)</td><td>Pendiente, Evidencia recibida, Evidencia insuficiente, No ocurrio, No Aplica</td></tr>
+        <tr><td><code>riesgo_hasta</code></td><td>Sí si No Aplica</td><td>YYYY-MM-DD</td></tr>
+        <tr><td><code>notas</code></td><td>No</td><td>Texto corto, sin secretos</td></tr>
+      </tbody>
+    </table>
+    <p>Cabecera también aceptada en inglés: <code>id,estado,responsable,evidencia,verificacion,riesgo_hasta,notas</code> o <code>id,status,owner,evidence,verification,risk_until,notes</code>.</p>
+    <pre id="importReport" class="lede" style="white-space:pre-wrap;" hidden></pre>
+  </article>
+  <article class="card">
+    <h2>Quién carga qué</h2>
+    <table class="essay">
+      <caption class="sr">Responsables de carga</caption>
+      <thead><tr><th scope="col">Actor</th><th scope="col">Qué registra aquí</th><th scope="col">De dónde sale la evidencia</th></tr></thead>
+      <tbody>
+        <tr><td>CISO</td><td>Alias, accountable, fecha inicio, acta de riesgos (P-25)</td><td>Acta de comité</td></tr>
+        <tr><td>Owner IAM</td><td>Estados Ejecuta IAM; criterios de cierre</td><td>Exports MDI/Entra, GPO, PIM, ISPM</td></tr>
+        <tr><td>Infra / Endpoint</td><td>No opera el tracker; entrega evidencia a IAM</td><td>MDE inventory, parches, CU</td></tr>
+        <tr><td>Backup</td><td>Idem</td><td>Acta de restore e inmutabilidad</td></tr>
+        <tr><td>SOC</td><td>Idem; IAM marca Verificado</td><td>Caza KQL, bitácora GEO, playbooks</td></tr>
+        <tr><td>Redes / Hipervisor</td><td>Idem</td><td>Firewall/PAW, lista de admins del cluster</td></tr>
+      </tbody>
+    </table>
+  </article>
+</section>
+
+<section id="panel-ciso" class="panel" role="tabpanel" aria-labelledby="tab-ciso" hidden>
+  <article class="card">
+    <h2>Resumen ejecutivo para el CISO</h2>
+    <p class="lede">IAM es accountable del resultado de confianza del directorio (bosque AD DS + tenant Entra ID). No opera el sistema operativo. El sprint de 21 días no empieza sin nombre de accountable. El día 21 no se declara éxito por assessments abiertos.</p>
+    <div class="callout"><p><strong>Criterio de cierre del sprint.</strong> Críticas abiertas = 0 y verificaciones de otras áreas sin evidencia suficiente = 0. Completado exige evidencia. No Aplica exige riesgo asumido con caducidad ≤ 90 días.</p></div>
+  </article>
+  <div class="kpis" id="kpis-ciso" aria-label="Indicadores del sprint"></div>
+  <article class="card">
+    <h2>Qué ha cambiado el plazo</h2>
+    <ul>
+      <li>FBI FLASH-20261113-001 (13 nov 2026): ARTEX; algunas intrusiones de targeting a acceso privilegiado en menos de tres horas.</li>
+      <li>Microsoft Threat Intelligence (6 y 25 nov 2026): ARTEX no introduce técnicas nuevas; reutiliza TTPs de identidad a velocidad de máquina.</li>
+      <li>CISA / ASD / NSA (15 sep 2026): 17 técnicas de compromiso de Active Directory. El catálogo ya existía; el bucle del agente comprime el tiempo de defensa.</li>
+    </ul>
+  </article>
+  <article class="card">
+    <h2>Cinco hipótesis falseables</h2>
+    <ol>
+      <li><strong>H1.</strong> El riesgo material se concentra en la confianza del directorio, no en el cifrado como evento inicial.</li>
+      <li><strong>H2.</strong> Titularidad de IAM sobre ese resultado; no monopolio del SO.</li>
+      <li><strong>H3.</strong> Host (MDE/Plan 2) y protocolo (MDI) no se sustituyen. Entra Backup no restaura SoA on-prem.</li>
+      <li><strong>H4.</strong> Assessment sin remediación asignada no reduce exposición.</li>
+      <li><strong>H5.</strong> Endurecer antes de compromise assessment puede destruir evidencia.</li>
+    </ol>
+  </article>
+  <article class="card">
+    <h2>Tres capas no intercambiables</h2>
+    <table class="essay"><caption class="sr">Capas de control</caption>
+      <thead><tr><th scope="col">Capa</th><th scope="col">Pregunta</th><th scope="col">Límite</th></tr></thead>
+      <tbody>
+        <tr><td>Host</td><td>¿EDR vivo y parche en el servidor de identidad?</td><td>Agentless y JIT no cubren un DC on-prem típico. 500 MB no financian Directory Service/DNS.</td></tr>
+        <tr><td>Protocolo</td><td>¿Kerberos/LDAP/certificados abusados?</td><td>MDI no sustituye backup. v3 no-DC en preview.</td></tr>
+        <tr><td>Cloud</td><td>¿El tenant es administrable y recuperable?</td><td>Dos planes de recuperación. Break-glass cloud-only.</td></tr>
+      </tbody>
+    </table>
+  </article>
+  <article class="card">
+    <h2>Qué hacer esta semana</h2>
+    <ol>
+      <li>Nombrar accountable IAM (campo del tracker).</li>
+      <li>Inventario Tier 0 firmado.</li>
+      <li>Cobertura de sensores vs ese inventario.</li>
+      <li>Asignar filas Verifica IAM a Infra, Redes, Backup y SOC.</li>
+      <li>Prohibir isolation de DC como reacción por defecto.</li>
+    </ol>
+    <p><a href="#panel-riesgos" data-goto="riesgos">Ir a riesgos y prioridades</a> · <a href="#panel-tracker" data-goto="tracker">Ir al tracker</a></p>
+  </article>
+</section>
+
+<section id="panel-riesgos" class="panel" role="tabpanel" aria-labelledby="tab-riesgos" hidden>
+  <article class="card">
+    <h2>Vista de riesgos y prioridades</h2>
+    <p class="lede">Prioridad = criticidad × estado abierto × impacto. P0: crítica abierta del sprint. P1: alta abierta o crítica de cadencia diaria. El residual es el de la actividad no cerrada, no un score de producto.</p>
+    <div class="callout warn"><p>Esta vista no sustituye un registro de riesgos corporativo. Es la cola de decisión del CISO sobre el programa de 21 días y la cadencia.</p></div>
+    <div class="kpis" id="kpis-risk" aria-label="Resumen de riesgos"></div>
+    <div class="filters">
+      <label>Mostrar
+        <select id="fRiskShow" aria-label="Filtro de riesgos">
+          <option value="abiertos">Solo abiertos</option>
+          <option value="p0">Solo P0</option>
+          <option value="todos">Todos</option>
+        </select>
+      </label>
+      <label>Ámbito
+        <select id="fRiskScope" aria-label="Ámbito sprint o cadencia">
+          <option value="plan">Sprint 21 días</option>
+          <option value="all">Sprint + cadencia</option>
+          <option value="cad">Solo cadencia</option>
+        </select>
+      </label>
+    </div>
+    <div style="overflow:auto; max-height:70vh;">
+      <table class="trk" id="tblRisk">
+        <caption class="sr">Riesgos priorizados</caption>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section id="panel-tracker" class="panel" role="tabpanel" aria-labelledby="tab-tracker" hidden>
+  <article class="card">
+    <h2>Tracker del sprint (21 días)</h2>
+    <p class="lede">32 actividades. Completado y Verificado exigen evidencia (≥12 caracteres). No Aplica exige fecha de caducidad del riesgo. Use «Criterio» para ver validación y qué no cierra.</p>
+    <div class="meta">
+      <label>Fecha inicio sprint <input type="date" id="startDate" /></label>
+      <label>Accountable IAM <input type="text" id="ownerName" autocomplete="name" placeholder="Nombre y área" /></label>
+      <p>Hoy: <strong id="todayLbl"></strong><br>Día del sprint: <strong id="dayLbl">—</strong><br>Fin planificado: <strong id="endLbl">—</strong></p>
+    </div>
+    <div class="kpis" id="kpis-plan" aria-label="Avance del sprint"></div>
+    <div class="filters">
+      <label>Buscar <input type="search" id="qPlan" placeholder="ID, texto, herramienta" /></label>
+      <label>Semana <select id="fSem"><option value="">Todas</option><option>1</option><option>2</option><option>3</option></select></label>
+      <label>Modo <select id="fModo"><option value="">Todos</option><option>Ejecuta IAM</option><option>Verifica IAM</option></select></label>
+      <label>Criticidad <select id="fCrit"><option value="">Todas</option><option>Critica</option><option>Alta</option><option>Media</option></select></label>
+      <label>Estado <select id="fEst"><option value="">Todos</option><option>Pendiente</option><option>En Progreso</option><option>Completado</option><option>Bloqueado</option><option>No Aplica</option><option>Verificado</option></select></label>
+      <label>Fase <select id="fFase"><option value="">Todas</option></select></label>
+    </div>
+    <div class="toolbar">
+      <button type="button" class="primary" id="btnCsv">Exportar CSV</button>
+      <button type="button" class="ghost" id="btnReset">Borrar estados locales</button>
+    </div>
+    <div style="overflow:auto; max-height:70vh;">
+      <table class="trk" id="tblPlan"><caption class="sr">Actividades del sprint</caption></table>
+    </div>
+  </article>
+</section>
+
+<section id="panel-cadencia" class="panel" role="tabpanel" aria-labelledby="tab-cadencia" hidden>
+  <article class="card">
+    <h2>Cadencia después del día 21</h2>
+    <p class="lede">Alineada al operational guide de Defender for Identity y a las GEO. IAM verifica el turno; no lo duplica.</p>
+    <div class="kpis" id="kpis-cad" aria-label="Avance de cadencia"></div>
+    <div class="filters">
+      <label>Buscar <input type="search" id="qCad" /></label>
+      <label>Ritmo <select id="fCadDia"><option value="">Todos</option><option>Diaria</option><option>Semanal</option><option>Mensual</option><option>Trimestral</option><option>Semestral</option><option>Anual</option><option>Ad-Hoc</option></select></label>
+      <label>Modo <select id="fCadModo"><option value="">Todos</option><option>Ejecuta IAM</option><option>Verifica IAM</option></select></label>
+      <label>Estado <select id="fCadEst"><option value="">Todos</option><option>Pendiente</option><option>En Progreso</option><option>Completado</option><option>Bloqueado</option><option>No Aplica</option><option>Verificado</option></select></label>
+    </div>
+    <div style="overflow:auto; max-height:70vh;">
+      <table class="trk" id="tblCad"><caption class="sr">Actividades de cadencia</caption></table>
+    </div>
+  </article>
+</section>
+
+<section id="panel-verifica" class="panel" role="tabpanel" aria-labelledby="tab-verifica" hidden>
+  <article class="card">
+    <h2>Controles que ejecuta otra área</h2>
+    <p class="lede">IAM no opera backup, hipervisor, parches, PAW, MDE ni la caza del SOC. Sin evidencia el control no ocurrió.</p>
+    <div class="kpis" id="kpis-ver" aria-label="Verificaciones pendientes"></div>
+    <div style="overflow:auto; max-height:70vh;">
+      <table class="trk" id="tblVer"><caption class="sr">Verificación cruzada</caption></table>
+    </div>
+  </article>
+</section>
+
+<section id="panel-geo" class="panel" role="tabpanel" aria-labelledby="tab-geo" hidden>
+  <article class="card">
+    <h2>Mapeo a GEO Entra ID y GEO Defender for Identity</h2>
+    <p class="lede">GAP = no está en esa GEO; se opera desde este programa. Las GEO siguen siendo el SOP diario de producto.</p>
+    <div class="kpis" id="kpis-geo" aria-label="Cobertura GEO"></div>
+    <div style="overflow:auto; max-height:70vh;">
+      <table class="trk" id="tblGeo"><caption class="sr">Mapeo GEO</caption></table>
+    </div>
+  </article>
+</section>
+
+<section id="panel-ensayo" class="panel" role="tabpanel" aria-labelledby="tab-ensayo" hidden>
+  <article class="card essay">
+    <h2>Ensayo — Confianza del directorio bajo ataque a velocidad de máquina</h2>
+    <p class="lede">Titularidad de IAM, evidencia de control y un programa de 21 días. Audiencia: CISO, IAM, arquitectura, SOC/IR. No es informe de un entorno nominado.</p>
+    <nav class="toc" aria-label="Apartados del ensayo">
+      <a href="#e-res">Resumen</a>
+      <a href="#e-h">Hipótesis</a>
+      <a href="#e-t">Amenaza</a>
+      <a href="#e-tesis">Tesis</a>
+      <a href="#e-capas">Capas</a>
+      <a href="#e-prod">Límites</a>
+      <a href="#e-21">21 días</a>
+      <a href="#e-cierre">Conclusión</a>
+    </nav>
+  </article>
+  <details class="sec" open><summary>Resumen</summary><div class="inner essay" id="e-res">
+    <p>Si el ataque sobre identidad se ejecuta a velocidad de máquina, la mitigación sin dueño nombrado, sensor en el nodo de identidad y remediación en días no altera el residual. El programa exige inventario, caza, corrección, playbooks que no destruyan el bosque, y evidencia de recuperabilidad. Endurecer sobre persistencia no expulsada no es recuperar el directorio.</p>
+  </div></details>
+  <details class="sec" open><summary>1. Hipótesis</summary><div class="inner essay" id="e-h">
+    <p>H1–H5 están en el briefing. Se falsean si el inventario Tier 0 está completo, los sensores cubren el 100 %, las ISPM críticas tienen owner y cierre, y hay restore ensayado del bosque y del tenant. Si falta alguna, el residual es exposición activa, no deuda técnica.</p>
+  </div></details>
+  <details class="sec"><summary>2. Hechos de amenaza</summary><div class="inner essay" id="e-t">
+    <p>ARTEX (FBI 13 nov 2026; Microsoft 6 y 25 nov 2026) acelera TTPs ya listadas por CISA. No se afirma una estadística global homogénea de “aumento alarmante”. Sí hay desajuste de tiempos: backlog trimestral o sensor en algunos DC no es madurez; es exposición.</p>
+  </div></details>
+  <details class="sec"><summary>3. Tesis y RACI</summary><div class="inner essay" id="e-tesis">
+    <p>IAM accountable del resultado “el directorio sigue siendo digno de crédito”. Infra, hipervisor, redes, parches, backup y SOC son responsible de controles contribuyentes. Tier 0 incluye DC, AD CS, AD FS, Entra Connect, PAW, backup del bosque, hipervisores y NHI con DCSync. El RACI operativo está en el tracker (P-01).</p>
+  </div></details>
+  <details class="sec"><summary>4. Tres capas</summary><div class="inner essay" id="e-capas">
+    <p>Host: MDE / Defender for Servers. Protocolo: MDI v3 sobre MDE, WS2019+, CU sep 2026+. Cloud: CA, PIM, break-glass, Entra Backup (no SoA on-prem). Licenciar E5 no incluye Plan 2.</p>
+  </div></details>
+  <details class="sec"><summary>5. Límites de producto</summary><div class="inner essay" id="e-prod">
+    <ul>
+      <li>500 MB/día Plan 2: tablas Security; no Directory Service/DNS/Application/System.</li>
+      <li>Sentinel no detecta identidad por existir. XDR correlaciona si las cargas están conectadas.</li>
+      <li>FIM exige rutas. Protected Users no aplica a cuentas de servicio.</li>
+      <li>Isolation/AIR de DC prohibidos como default. ODA no es IR.</li>
+    </ul>
+  </div></details>
+  <details class="sec"><summary>6–8. Marcos, herramientas, 21 días</summary><div class="inner essay" id="e-21">
+    <p>CISA 17 técnicas y CM0050, ScubaGear, NIST 800-53, CIS 5–6, SAF/Zero Trust, ops-guide MDI, GEO Entra/MDI. Semana 1 dueños y caza; semana 2 remediación; semana 3 restore y residual. Detalle y criterios de cierre: tracker.</p>
+  </div></details>
+  <details class="sec"><summary>Conclusión</summary><div class="inner essay" id="e-cierre">
+    <p>Nombrar al dueño, medir sensores vs inventario, cazar las técnicas de CISA que ARTEX encadena más rápido, y cerrar configuraciones explotables en 21 días. Microsoft, CISA, NIST y CIS no nombran al accountable. Eso, el día 1, lo hace el CISO.</p>
+  </div></details>
+</section>
+
+<section id="panel-refs" class="panel" role="tabpanel" aria-labelledby="tab-refs" hidden>
+  <article class="card">
+    <h2>Referencias</h2>
+    <p>Verificar GA/preview y licenciamiento real. E5 no implica Defender for Servers Plan 2.</p>
+    <ul>
+      <li>FBI FLASH ARTEX — <a href="https://www.ic3.gov/CSA/2026/261113.pdf">ic3.gov</a></li>
+      <li>Microsoft ARTEX 6 nov 2026 — <a href="https://www.microsoft.com/en-us/security/blog/2026/11/06/artex-abuse-expands-as-cybercriminals-target-financial-sector/">security blog</a></li>
+      <li>Microsoft ARTEX 25 nov 2026 — <a href="https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/">security blog</a></li>
+      <li>CISA AD Compromises — <a href="https://www.cisa.gov/resources-tools/resources/detecting-and-mitigating-active-directory-compromises">cisa.gov</a></li>
+      <li>CISA CM0050 — <a href="https://www.cisa.gov/eviction-strategies-tool/info-countermeasures/CM0050">KRBTGT</a></li>
+      <li>ScubaGear — <a href="https://cisagov.github.io/ScubaGear/PowerShell/ScubaGear/baselines/aad.html">baseline Entra</a></li>
+      <li>MDI ops-guide — <a href="https://learn.microsoft.com/en-us/defender-for-identity/ops-guide/ops-guide">Learn</a></li>
+      <li>MDI sensor v3 — <a href="https://learn.microsoft.com/en-us/defender-for-identity/deploy/deploy-sensor-v3">Learn</a></li>
+      <li>ISPA — <a href="https://learn.microsoft.com/en-us/defender-for-identity/security-assessment">Learn</a></li>
+      <li>Entra Backup — <a href="https://learn.microsoft.com/en-us/entra/backup/overview">overview</a> · <a href="https://learn.microsoft.com/en-us/entra/backup/backup-difference-report-recovery-model">SoA</a></li>
+      <li>Emergency access — <a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access">Learn</a></li>
+      <li>DfS plan / FIM — <a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/plan-defender-for-servers-select-plan">plan</a> · <a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/file-integrity-monitoring-overview">FIM</a></li>
+      <li>Securing DCs — <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack">Learn</a></li>
+      <li>SAF / ZT identity / ransomware — Learn (security-adoption-model, deploy/identity, ransomware-phase1)</li>
+      <li>NIST 800-53 Rev.5 — <a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final">NIST</a></li>
+      <li>GEO internas: Microsoft_Entra_ID_Guia_Excelencia_Operacional.xlsx y Microsoft_Defender_for_Identity_Guia_Excelencia_Operacional.xlsx</li>
+    </ul>
+  </article>
+  <footer class="note">Desensibilizado. Estados del tracker solo en este navegador (localStorage). Verificar preview/GA antes de comité.</footer>
+</section>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg">
+    <h2 id="dlgTitle"></h2>
+    <div id="dlgBody"></div>
+    <form method="dialog"><button type="submit" class="primary">Cerrar</button></form>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"plan": [{"id": "P-01", "semana": "1", "dia": "1", "fase": "Gobierno", "actividad": "Nombrar accountable IAM del resultado de confianza y completar RACI con nombres", "objetivo": "Sin sujeto no hay sprint.", "modo": "Ejecuta IAM", "area": "CISO + IAM", "rol": "CISO / IAM Lead", "accion": "Publica RACI firmado", "herramienta": "Documento RACI", "evidencia": "RACI con nombres y fecha", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "SAF; NIST GV.RR", "url": "https://learn.microsoft.com/en-us/security/zero-trust/security-adoption-discipline-identity-access", "crit": "Critica", "cierre": "RACI firmado con nombres en las 10 celdas de resultado (inventario, parches, MDE/MDI, privilegio, detección, PAW, backup bosque, Entra Backup, IR, riesgos). Fecha y versión.", "validacion": "El CISO confirma el nombre en acta o correo. Cada celda A/R tiene persona, no área genérica.", "no_cierra": "Áreas sin persona; 'IAM' como único nombre; RACI sin fecha.", "impacto": "Muy alto", "probabilidad": "Cierta si no se nombra", "residual": "Sprint inexistente: nadie rinde cuentas del directorio."}, {"id": "P-02", "semana": "1", "dia": "1", "fase": "Inventario", "actividad": "Inventario Tier 0: DC, AD CS, AD FS, Entra Connect, PAW, hipervisores de DC, backup del bosque", "objetivo": "Lista firmada vs CMDB + MDI/MDE.", "modo": "Ejecuta IAM", "area": "IAM + Infra + Hipervisor", "rol": "IAM Lead / AD Tier-0", "accion": "Construye y concilia inventario", "herramienta": "MDI Sensor management + MDE + CMDB", "evidencia": "Export inventario vs sensores", "geo_entra": "GAP", "geo_mdi": "MDI S-06", "marco": "CISA AD; CIS 5", "url": "https://learn.microsoft.com/en-us/defender-for-identity/deploy/deploy-sensor-v3", "crit": "Critica", "cierre": "Lista de nodos con hostname, rol, SO, bosque/tenant, owner, hipervisor. Delta inventario vs sensores MDI/MDE = 0 o excepción fechada por nodo.", "validacion": "Muestreo: un DC, un CA, Connect y un hipervisor aparecen con rol correcto. Recuento MDI sensors ≥ recuento DC del inventario.", "no_cierra": "Lista de 'DC conocidos' sin CS/FS/Connect/hipervisor; sin firmas.", "impacto": "Muy alto", "probabilidad": "Alta", "residual": "Nodo fuera de inventario = pasillo de persistencia."}, {"id": "P-03", "semana": "1", "dia": "1-2", "fase": "Gobierno", "actividad": "Cuentas break-glass Entra: ≥2 cloud-only, dual-control, alerta Sev 0, prueba de acceso", "objetivo": "Continuar el tenant si CA/PIM fallan.", "modo": "Ejecuta IAM", "area": "IAM / SOC", "rol": "IAM Lead", "accion": "Configura y prueba; exige alerta SOC", "herramienta": "Entra Users + Monitor", "evidencia": "Log de prueba + alerta disparada", "geo_entra": "Entra T-01, D-03", "geo_mdi": "GAP", "marco": "Learn emergency access", "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access", "crit": "Critica", "cierre": "≥2 cuentas cloud-only, sin MFA de usuario final en la cuenta de emergencia según diseño documentado, excluded from CA conflictivo, dual-control de secretos, alerta de cada sign-in Sev 0, prueba ejecutada con ticket SOC.", "validacion": "Sign-in de prueba genera alerta <15 min. Cuentas no sincronizadas (onPremisesSyncEnabled=false).", "no_cierra": "Una sola cuenta; sync desde AD; prueba sin alerta; secretos en un solo custodio.", "impacto": "Muy alto", "probabilidad": "Media", "residual": "Tenant no administrable en fallo de CA/PIM o compromiso de admins cotidianos."}, {"id": "P-04", "semana": "1", "dia": "1-3", "fase": "Deteccion", "actividad": "Cobertura MDE en 100% nodos de identidad del inventario", "objetivo": "Sensor host vivo. Prerrequisito MDI v3.", "modo": "Verifica IAM", "area": "Infra Windows / Endpoint", "rol": "Infraestructura Windows", "accion": "Exige onboarding y salud", "herramienta": "MDE device inventory", "evidencia": "0 Tier 0 no onboarded / unhealthy", "geo_entra": "GAP", "geo_mdi": "MDI AH-04", "marco": "Learn MDE; MDI v3", "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/integration-defender-for-endpoint", "crit": "Critica", "cierre": "Export MDE: cada hostname de P-02 onboarded, sensor healthy, AV activo, exclusiones documentadas (no lsass/ntds).", "validacion": "Cruce CSV inventario vs DeviceName. HealthStatus = Active.", "no_cierra": "Licencia comprada sin onboard; exclusiones de lsass; un DC unhealthy.", "impacto": "Muy alto", "probabilidad": "Alta", "residual": "Ceguera de host; MDI v3 no activable."}, {"id": "P-05", "semana": "1", "dia": "1-3", "fase": "Deteccion", "actividad": "Cobertura MDI vs inventario: v3 donde OS/CU lo permiten; v2 en el resto; health issues = 0 o excepción fechada", "objetivo": "Sensor de protocolo en DC, CS, FS, Connect.", "modo": "Ejecuta IAM", "area": "IAM Identity Platform + Infra", "rol": "Identity Platform Admin", "accion": "Activa sensores; Infra aplica CU", "herramienta": "MDI Sensor management + Health", "evidencia": "Cobertura 100% y 0 health críticas", "geo_entra": "GAP", "geo_mdi": "MDI D-04, S-06, T-01", "marco": "Learn sensor v3", "url": "https://learn.microsoft.com/en-us/defender-for-identity/deploy/deploy-sensor-v3", "crit": "Critica", "cierre": "Cada nodo de identidad del inventario tiene sensor Running. v3 solo si WS2019+ y CU sep 2026+. Health issues Severity High = 0 o excepción ≤30 días. Preview v3 no-DC declarado.", "validacion": "Export sensores = inventario. Un health issue High abierto sin excepción = no cierre.", "no_cierra": "Sensor en 'algunos DC'; health ignored; v3 en OS no elegible.", "impacto": "Muy alto", "probabilidad": "Alta", "residual": "Ceguera de Kerberos/LDAP/AD CS."}, {"id": "P-06", "semana": "1", "dia": "2-4", "fase": "Deteccion", "actividad": "Caza 7–14 días: LDAP/SAMR masivo, TGS RC4, spraying, ACL DCSync, enrollment AD CS, ráfagas agénticas", "objetivo": "Comportamiento a velocidad de máquina, no IOC estático.", "modo": "Verifica IAM", "area": "SOC / Threat Hunting", "rol": "SOC L2/L3", "accion": "Define hipótesis; verifica ejecución", "herramienta": "XDR Advanced Hunting", "evidencia": "Hipótesis KQL + resultado archivado", "geo_entra": "Entra D-04", "geo_mdi": "MDI D-07, S-02", "marco": "FBI ARTEX; CISA 17", "url": "https://learn.microsoft.com/en-us/defender-for-identity/ops-guide/ops-guide-daily", "crit": "Critica", "cierre": "Paquete de caza con ventana 7–14 días, consultas nombradas, hipótesis, resultado (positivo/negativo) y, si positivo, incidente XDR. Firma de SOC L3.", "validacion": "Revisión de 3 queries ejecutadas con Timestamp en rango. Hallazgo sin incidente = no cierre.", "no_cierra": "'Revisamos el dashboard'; caza sin hipótesis; solo IOC de consola ARTEX.", "impacto": "Muy alto", "probabilidad": "Alta", "residual": "Compromiso en curso no detectado; endurecer encima."}, {"id": "P-07", "semana": "1", "dia": "2-5", "fase": "Remediacion", "actividad": "Privilegio AD: Domain/Enterprise/Schema Admins cotidianos; DCSync; SPN en Tier 0", "objetivo": "Reducir sin justificación escrita. NHI antes de Protected Users.", "modo": "Ejecuta IAM", "area": "IAM / AD Tier-0", "rol": "IAM Lead", "accion": "Recorte de grupos y ACL", "herramienta": "ADUC / ACL; ISPM Accounts", "evidencia": "Diff de grupos + DCSync residual", "geo_entra": "Entra M-01", "geo_mdi": "MDI M-03, S-01", "marco": "CISA DCSync; CIS 6", "url": "https://learn.microsoft.com/en-us/defender-for-identity/security-assessment", "crit": "Critica", "cierre": "Domain Admins cotidianos = 0 (salvo break-glass AD documentado). Lista de ACL DCSync = solo DC y cuentas de sync explícitas. SPN en cuentas Tier 0 humanas = 0.", "validacion": "Export miembros + Get-ACL residual. Recertificación con fecha.", "no_cierra": "Protected Users masivo; recorte sin inventario NHI; Domain Admins 'pocos' sin número.", "impacto": "Muy alto", "probabilidad": "Alta", "residual": "DCSync y Golden Ticket triviales."}, {"id": "P-08", "semana": "1", "dia": "3-7", "fase": "Remediacion", "actividad": "Cerrar: Print Spooler en DC si no se usa; unconstrained delegation no justificada; LDAP simple bind; legacy auth Entra; GA permanente salvo break-glass", "objetivo": "Alta explotabilidad, bajo debate.", "modo": "Ejecuta IAM", "area": "IAM + Infra", "rol": "IAM Lead / AD Tier-0", "accion": "Ticket SLA ≤ 7 días", "herramienta": "ISPM / GPO / CA / PIM", "evidencia": "Tickets cerrados o excepción caducada", "geo_entra": "Entra S-01, M-01", "geo_mdi": "MDI S-01, S-04", "marco": "CISA AD; ISPM", "url": "https://learn.microsoft.com/en-us/defender-for-identity/security-assessment", "crit": "Alta", "cierre": "Cinco controles en estado Cerrado o Excepción ≤90 días con owner de aplicación. Spooler Disabled en DC no print. Unconstrained delegation = 0 o lista blanca. Legacy auth bloqueado. GA permanentes humanos = 0.", "validacion": "ISPM/export GPO/CA. Excepción sin caducidad = abierta.", "no_cierra": "Un control dejado 'para el trimestre'.", "impacto": "Alto", "probabilidad": "Alta", "residual": "Vectores de las 17 técnicas CISA abiertos."}, {"id": "P-09", "semana": "1", "dia": "5-7", "fase": "Gobierno", "actividad": "Playbook: no aislar DC; contención por cuenta/segmento/sensor; escalamiento IR directorio", "objetivo": "Isolation de DC = riesgo de identidad.", "modo": "Ejecuta IAM", "area": "IAM + SOC/IR", "rol": "SOC Lead + IAM", "accion": "Redacta y firma playbook", "herramienta": "XDR IR + GEO MDI AH-01", "evidencia": "Documento en repositorio IR", "geo_entra": "Entra AH-02", "geo_mdi": "MDI AH-01, D-05", "marco": "CISA eviction", "url": "https://learn.microsoft.com/en-us/defender-for-identity/remediation-actions", "crit": "Critica", "cierre": "Playbook versionado que prohíbe isolation/shutdown/AIR agresivo de DC como default; define contención por cuenta/segmento; escalamiento IAM+IR; KRBTGT no improvisado. Firmado SOC+IAM.", "validacion": "Tabletop de 30 min o lectura firmada por el turno. Acción isolation en Action center de un DC en los 30 días previos sin post-mortem = no cierre.", "no_cierra": "Mail informal; playbook genérico de endpoint.", "impacto": "Muy alto", "probabilidad": "Media", "residual": "IR que tumba autenticación o deja persistencia."}, {"id": "P-10", "semana": "1", "dia": "1-7", "fase": "Monitoreo", "actividad": "Confirmar turno diario GEO Entra D-01..D-08 y MDI D-01..D-07 asignado al SOC", "objetivo": "IAM no tria L1; verifica que existe.", "modo": "Verifica IAM", "area": "SOC", "rol": "SOC Manager", "accion": "Revisa bitácora semanal", "herramienta": "GEO matrices; security.microsoft.com", "evidencia": "Export cola + registro dashboard", "geo_entra": "Entra D-01 a D-08", "geo_mdi": "MDI D-01 a D-07", "marco": "ops-guide daily", "url": "https://learn.microsoft.com/en-us/defender-for-identity/ops-guide/ops-guide-daily", "crit": "Alta", "cierre": "Nombre del turno 7×24 o horario cubierto. Cola High identidad con SLA <4 h. Bitácora de 5 días consecutivos.", "validacion": "Muestreo de 5 días: cada día hay reviewer. High sin owner >4 h = no cierre.", "no_cierra": "'El SOC mira Defender'; sin bitácora.", "impacto": "Alto", "probabilidad": "Alta", "residual": "Detección sin respuesta."}, {"id": "P-11", "semana": "2", "dia": "8", "fase": "Remediacion", "actividad": "Export ISPM / Identity Secure Score: críticas y altas con owner y SLA ≤ 14 días", "objetivo": "Assessment sin owner no reduce exposición.", "modo": "Ejecuta IAM", "area": "IAM", "rol": "IAM Lead / Identity Architect", "accion": "Asigna y sigue cierre", "herramienta": "Secure Score Identity", "evidencia": "Backlog owner/SLA", "geo_entra": "Entra M-04", "geo_mdi": "MDI S-01, M-02", "marco": "ISPA", "url": "https://learn.microsoft.com/en-us/defender-for-identity/security-assessment", "crit": "Critica", "cierre": "CSV de recomendaciones Crit/High: 100% con owner persona y fecha objetivo ≤14 días. Las ya vencidas tienen ticket o excepción.", "validacion": "Recuento Crit/High sin owner = 0. Score no es criterio de cierre.", "no_cierra": "Mejora de score sin owners; backlog 'en revisión'.", "impacto": "Muy alto", "probabilidad": "Cierta si no se asigna", "residual": "Exposición catalogada y no tratada."}, {"id": "P-12", "semana": "2", "dia": "8-12", "fase": "Remediacion", "actividad": "AD CS: plantillas ESC1–ESC8 / enrollment agent; remediar o excepción caducada", "objetivo": "Persistencia por certificado.", "modo": "Ejecuta IAM", "area": "IAM + PKI", "rol": "IAM + PKI Admin", "accion": "Cambia templates", "herramienta": "Locksmith/PSPKIAudit + ISPM + MDI", "evidencia": "Templates + CRL si abuso", "geo_entra": "GAP", "geo_mdi": "MDI S-01, AH-02", "marco": "CISA AD CS", "url": "https://learn.microsoft.com/en-us/defender-for-identity/whats-new", "crit": "Critica", "cierre": "Ninguna plantilla ESC1–ESC8 explotable en producción, o excepción con compensating control y caducidad. Sensor MDI en CA. Si hubo enrollment anómalo: CRL y compromiso assessment.", "validacion": "Export plantillas / Locksmith findings = 0 High o exceptuadas. CA sin sensor = no cierre.", "no_cierra": "'PKIs antiguas'; CA fuera de MDI.", "impacto": "Muy alto", "probabilidad": "Alta", "residual": "Golden Certificate / persistencia post-reset de passwords."}, {"id": "P-13", "semana": "2", "dia": "8-12", "fase": "Remediacion", "actividad": "NHI / cuentas de servicio: gMSA/dMSA; fuera de grupos privilegiados; SPN innecesarios; agentes con sponsor", "objetivo": "Inventariar no es gobernar.", "modo": "Ejecuta IAM", "area": "IAM + App owners", "rol": "IAM Lead", "accion": "Higiene; rotación de secretos", "herramienta": "MDI NHI; Entra enterprise apps", "evidencia": "CSV NHI con dueño y rotación", "geo_entra": "Entra D-02, S-05", "geo_mdi": "MDI M-03", "marco": "entity tags", "url": "https://learn.microsoft.com/en-us/defender-for-identity/entity-tags", "crit": "Alta", "cierre": "Inventario NHI con owner, último uso, SPN, privilegio. 0 NHI en Domain Admins. Secretos con fecha de rotación. Agentes Entra con sponsor.", "validacion": "CSV completo. NHI en DA = no cierre.", "no_cierra": "Lista sin owners; Protected Users sobre servicios.", "impacto": "Alto", "probabilidad": "Alta", "residual": "Kerberoasting y abuso de agentes."}, {"id": "P-14", "semana": "2", "dia": "9-14", "fase": "Remediacion", "actividad": "LDAP signing en todos los DC; inventario de clientes rotos; channel binding en plan", "objetivo": "Eventos 2887/2889. No romper apps a ciegas.", "modo": "Ejecuta IAM", "area": "IAM + apps", "rol": "IAM / AD Tier-0", "accion": "GPO tras inventario", "herramienta": "GPO + IdentityLogonEvents", "evidencia": "2887 en descenso + plan CB", "geo_entra": "GAP", "geo_mdi": "MDI S-04", "marco": "CISA LDAP", "url": "https://learn.microsoft.com/en-us/defender-for-identity/security-assessment", "crit": "Alta", "cierre": "LDAP signing Required en todos los DC, o Enforce planificado con fecha tras inventario de simple bind. Channel binding: plan escrito, no enforce ciego.", "validacion": "Evento 2887 por DC. Simple bind residual con owner de app.", "no_cierra": "Signing 'recomendado' sin Required; enforce CB el mismo día.", "impacto": "Alto", "probabilidad": "Media", "residual": "Relay LDAP / bind en claro."}, {"id": "P-15", "semana": "2", "dia": "9-14", "fase": "Remediacion", "actividad": "PIM en roles Entra privilegiados; CA phishing-resistant; <5 GA humanos elegibles; 0 permanentes humanos", "objetivo": "Least privilege cloud.", "modo": "Ejecuta IAM", "area": "IAM", "rol": "Privileged Role Administrator", "accion": "PIM + CA Authentication Context", "herramienta": "Entra PIM + CA", "evidencia": "CSV PIM alertas=0; nómina GA", "geo_entra": "Entra S-04, M-01, D-06", "geo_mdi": "MDI M-04", "marco": "PIM", "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure", "crit": "Critica", "cierre": "Roles privilegiados en Eligible salvo break-glass. GA humanos permanentes = 0. GA elegibles humanos <5. CA exige phishing-resistant para esos roles. Alertas PIM en cero o ticket.", "validacion": "Export role assignments. CA Insights: 0 privilegiados Not applied.", "no_cierra": "PIM 'habilitado' con Assignment Type Active permanente.", "impacto": "Muy alto", "probabilidad": "Alta", "residual": "Toma del tenant; pivot híbrido."}, {"id": "P-16", "semana": "2", "dia": "10-14", "fase": "Remediacion", "actividad": "RDP/WinRM a DC solo desde PAW o jump; si no hay PAW, jump+MFA como paliativo declarado", "objetivo": "JIT MDC no cubre DC on-prem.", "modo": "Verifica IAM", "area": "Redes + Infra", "rol": "Redes / Infra Windows", "accion": "Define requisito; Redes aplica", "herramienta": "GPO / firewall / PAW", "evidencia": "Regla firewall + GPO o acta de riesgo", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "Securing DCs; PAW", "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack", "crit": "Critica", "cierre": "GPO/firewall: RDP/WinRM a DC solo desde subred/host PAW o jump. Evidencia de prueba (conexión desde red de usuarios denegada). Si no hay PAW: acta de riesgo ≤90 días + jump dedicado.", "validacion": "Nmap/prueba desde VLAN de usuarios = filtered. RDP abierto a 'IT' = no cierre.", "no_cierra": "JIT de Azure citado como control de DC físico.", "impacto": "Muy alto", "probabilidad": "Alta", "residual": "Robo de DA desde workstation."}, {"id": "P-17", "semana": "2", "dia": "10-14", "fase": "Deteccion", "actividad": "FIM en DC si hay DfS Plan 2; si no, registrar gap", "objetivo": "Rutas SYSVOL, ntds, LSA. Agentless no cubre DC on-prem.", "modo": "Verifica IAM", "area": "Cloud / MDC + Infra", "rol": "Cloud Security / Infra", "accion": "Decide P2; IAM exige FIM o gap", "herramienta": "Defender for Cloud FIM", "evidencia": "Política FIM o acta de gap", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "Learn FIM", "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/file-integrity-monitoring-overview", "crit": "Media", "cierre": "O política FIM con rutas de identidad en cada DC cubierto, o acta de gap (Plan 2 no contratado / no aplica) con caducidad. No declarar cobertura agentless on-prem.", "validacion": "Captura de política o acta. Rutas vacías = no cierre.", "no_cierra": "'Tenemos Plan 2' sin rutas.", "impacto": "Medio", "probabilidad": "Media", "residual": "Cambio de SYSVOL/LSA sin alerta."}, {"id": "P-18", "semana": "2", "dia": "12-14", "fase": "Gobierno", "actividad": "ScubaGear u equivalente vs baseline Entra; cerrar drift MFA, consent, apps", "objetivo": "Baseline pública independiente de Secure Score.", "modo": "Ejecuta IAM", "area": "IAM / GRC", "rol": "IAM Lead", "accion": "Ejecuta; cierra drift", "herramienta": "CISA ScubaGear", "evidencia": "Informe + tickets de drift", "geo_entra": "Entra S-06", "geo_mdi": "GAP", "marco": "SCuBA", "url": "https://cisagov.github.io/ScubaGear/PowerShell/ScubaGear/baselines/aad.html", "crit": "Alta", "cierre": "Informe ScubaGear/Maester de fecha del sprint. Drift Crit/High con ticket. Productos N/A documentados.", "validacion": "HTML del run. Drift Crit sin ticket = no cierre.", "no_cierra": "Solo Secure Score como proxy.", "impacto": "Alto", "probabilidad": "Media", "residual": "Drift de tenant no visto por ISPM on-prem."}, {"id": "P-19", "semana": "2", "dia": "8-14", "fase": "Monitoreo", "actividad": "Caza semanal AD kill-chain (MDI S-02) y revisión ISPM (S-01) de esta semana", "objetivo": "Cadencia GEO dentro del sprint.", "modo": "Verifica IAM", "area": "SOC + Identity Architect", "rol": "SOC L3 / Identity Architect", "accion": "Verifica ejecución", "herramienta": "GEO MDI S-01 S-02", "evidencia": "KQL + export ISPM de la semana", "geo_entra": "GAP", "geo_mdi": "MDI S-01, S-02", "marco": "ops-guide weekly", "url": "https://learn.microsoft.com/en-us/defender-for-identity/ops-guide/ops-guide-weekly", "crit": "Alta", "cierre": "Evidencia de ejecución en la semana calendario del sprint (no un PDF del trimestre).", "validacion": "Timestamp de queries e ISPM en la semana.", "no_cierra": "Caza de la semana 1 reutilizada.", "impacto": "Alto", "probabilidad": "Alta", "residual": "Regresión durante remediación."}, {"id": "P-20", "semana": "3", "dia": "15-17", "fase": "Recuperacion", "actividad": "Procedimiento KRBTGT (higiene vs IR); replicación OK; NO higiene si compromise assessment abierto", "objetivo": "CISA CM0050. No talismán.", "modo": "Ejecuta IAM", "area": "IAM / AD Tier-0", "rol": "AD Tier-0 Admin", "accion": "Redacta runbook; ejecuta solo si procede", "herramienta": "New-KrbtgtKeys; CM0050", "evidencia": "Runbook + registro si aplica", "geo_entra": "GAP", "geo_mdi": "MDI A-01, AH-01", "marco": "CM0050; forest recovery", "url": "https://www.cisa.gov/eviction-strategies-tool/info-countermeasures/CM0050", "crit": "Critica", "cierre": "Runbook que distingue higiene (dual-reset planificado, replicación, intervalo) vs IR (tras assessment). Si P-06 positivo: runbook existe pero higiene NO ejecutada. Si se ejecutó higiene: logs de ambos resets y réplica.", "validacion": "Lectura del runbook. Ejecución de higiene con IR abierto = fallo de control, no cierre.", "no_cierra": "Un solo reset; reset 'por las dudas' en incidente.", "impacto": "Muy alto", "probabilidad": "Media", "residual": "Tickets Golden vigentes o destrucción de evidencia."}, {"id": "P-21", "semana": "3", "dia": "15-18", "fase": "Recuperacion", "actividad": "Restore test de bosque/objeto AD (inmutabilidad)", "objetivo": "Backup exitoso ≠ recuperabilidad.", "modo": "Verifica IAM", "area": "Backup / Infra", "rol": "Backup Owner", "accion": "Exige restore test y acta", "herramienta": "Backup corporativo", "evidencia": "Acta restore RPO/RTO", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "NIST CP-9; ransomware prepare", "url": "https://learn.microsoft.com/en-us/security/ransomware/protect-against-ransomware-phase1", "crit": "Critica", "cierre": "Acta de restore (objeto o bosque según diseño) en los 90 días, con RPO/RTO observados, inmutabilidad/air-gap descrita, identidades que pueden restaurar. Job 'OK' sin restore = no cierre.", "validacion": "Acta firmada Backup+IAM. Fecha del test.", "no_cierra": "Captura de job de backup.", "impacto": "Muy alto", "probabilidad": "Media", "residual": "Ransomware sin recuperabilidad del directorio."}, {"id": "P-22", "semana": "3", "dia": "15-18", "fase": "Recuperacion", "actividad": "Entra Backup Standard; difference report; restore de un objeto cloud de prueba. No SoA on-prem", "objetivo": "Dos planes de recuperación.", "modo": "Ejecuta IAM", "area": "IAM", "rol": "IAM Lead", "accion": "Habilita y prueba objeto cloud", "herramienta": "Entra Backup and Recovery", "evidencia": "Difference report + restore prueba", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "Learn Entra Backup", "url": "https://learn.microsoft.com/en-us/entra/backup/overview", "crit": "Alta", "cierre": "Standard habilitado. Restore de un objeto cloud SoA Entra en laboratorio/producción controlada. Documento que declara exclusión de objetos sync. Premium/preview declarado si se usa.", "validacion": "Captura restore + difference report. Promesa de 'backup Entra cubre AD' = no cierre.", "no_cierra": "Habilitar sin restore.", "impacto": "Alto", "probabilidad": "Media", "residual": "Borrado masivo cloud no reversible; confusión SoA."}, {"id": "P-23", "semana": "3", "dia": "16-19", "fase": "Deteccion", "actividad": "Validación: recaza; honeytoken; tabletop Golden Ticket / Entra Connect", "objetivo": "Ausencia de alerta ≠ erradicación.", "modo": "Verifica IAM", "area": "SOC + IAM", "rol": "SOC L3 + IAM", "accion": "Convoca tabletop; verifica honeytoken", "herramienta": "MDI Entity tags", "evidencia": "Notas tabletop + honeytoken intacto", "geo_entra": "GAP", "geo_mdi": "MDI D-03, AH-03, SM-01", "marco": "entity tags", "url": "https://learn.microsoft.com/en-us/defender-for-identity/entity-tags", "crit": "Alta", "cierre": "Tabletop ejecutado. Recaza sin hallazgos abiertos o con incidentes. Honeytoken existe y no fue usado (o usado = IR abierto, no cierre de sprint).", "validacion": "Acta tabletop. Tag honeytoken visible.", "no_cierra": "'No hubo alertas esta semana'.", "impacto": "Alto", "probabilidad": "Media", "residual": "Cierre cosmética post-compromiso."}, {"id": "P-24", "semana": "3", "dia": "18-20", "fase": "Excelencia operacional", "actividad": "Parches CU en DC para MDI v3; excepciones CVE+fecha", "objetivo": "Infra parchea; IAM exige CU.", "modo": "Verifica IAM", "area": "Infra / Patch", "rol": "Infraestructura Windows", "accion": "Exige compliance", "herramienta": "Update Manager / WSUS / MDVM", "evidencia": "Compliance o excepción CVE+fecha", "geo_entra": "GAP", "geo_mdi": "MDI T-01, M-05, A-02", "marco": "MDI v3 CU", "url": "https://learn.microsoft.com/en-us/defender-for-identity/deploy/deploy-sensor-v3", "crit": "Alta", "cierre": "DC objetivo v3 en CU sep 2026+ o excepción con CVE, owner y fecha ≤90 días.", "validacion": "MDVM/WSUS vs inventario. DC 2016 sin plan v2 = no cierre de P-05.", "no_cierra": "'Patch Tuesday en curso' sin lista.", "impacto": "Alto", "probabilidad": "Alta", "residual": "Sensor v3 no desplegable; CVEs de AD."}, {"id": "P-25", "semana": "3", "dia": "20-21", "fase": "Gobierno", "actividad": "Registro de riesgos asumidos. Caducidad ≤ 90 días", "objetivo": "Sin acta no es riesgo asumido.", "modo": "Ejecuta IAM", "area": "CISO + IAM", "rol": "CISO / IAM Lead", "accion": "Redacta acta", "herramienta": "Acta de comité", "evidencia": "Acta firmada con caducidad", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "NIST GV.RM", "url": "https://learn.microsoft.com/en-us/security/zero-trust/security-adoption-model", "crit": "Alta", "cierre": "Cada No Aplica / gap (PAW, P2, DC heredado, protocolo de app) tiene acta, owner, caducidad ≤90 días, residual.", "validacion": "Cruce de estados No Aplica vs acta. No Aplica sin fecha = abierto.", "no_cierra": "Lista de 'conocemos el riesgo'.", "impacto": "Alto", "probabilidad": "Cierta si hay gaps", "residual": "Residual invisible al comité."}, {"id": "P-26", "semana": "3", "dia": "21", "fase": "Gobierno", "actividad": "Informe de 3 páginas: sensores, privilegios, ISPM, restore, riesgos. Sin adjetivos", "objetivo": "Assessment sin remediación no entra.", "modo": "Ejecuta IAM", "area": "IAM", "rol": "IAM Lead", "accion": "Emite informe", "herramienta": "Tablero + exports", "evidencia": "Informe interno", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "SAF measure", "url": "https://learn.microsoft.com/en-us/security/zero-trust/security-adoption-model", "crit": "Alta", "cierre": "Informe con números: cobertura %, DA residuales, ISPM Crit abiertas, fecha restore, lista de riesgos. Críticas abiertas declaradas como exposición, no como 'en progreso positivo'.", "validacion": "Críticas abiertas >0 implica el informe las lista. Éxito declarado con críticas abiertas = no cierre.", "no_cierra": "Deck comercial; score verde.", "impacto": "Alto", "probabilidad": "Media", "residual": "Comité mal informado."}, {"id": "P-27", "semana": "2", "dia": "8-14", "fase": "Inventario", "actividad": "Test-MdiReadiness.ps1 en dominios y servidores de identidad", "objetivo": "El sensor puede ver.", "modo": "Ejecuta IAM", "area": "Identity Platform + AD Tier-0", "rol": "Identity Platform Admin", "accion": "Ejecuta script", "herramienta": "Test-MdiReadiness.ps1", "evidencia": "HTML/JSON sin fallos o plan", "geo_entra": "GAP", "geo_mdi": "MDI T-01", "marco": "ops-guide quarterly", "url": "https://learn.microsoft.com/en-us/defender-for-identity/ops-guide/ops-guide-quarterly", "crit": "Alta", "cierre": "Run del script en el sprint. Fallos (auditoría, SACL, NTLM 8004, RAM, High Performance) con ticket o cerrados.", "validacion": "HTML del run. Fallo de auditoría de DC = no cierre de P-05.", "no_cierra": "Script no ejecutado; 'ya lo corrimos el año pasado'.", "impacto": "Alto", "probabilidad": "Media", "residual": "Sensor instalado pero ciego."}, {"id": "P-28", "semana": "1", "dia": "3-7", "fase": "Deteccion", "actividad": "Sensitive tags + honeytoken (cuenta + dispositivo); uso = P1", "objetivo": "Alta fidelidad.", "modo": "Ejecuta IAM", "area": "IAM + SOC", "rol": "IAM / SOC L2", "accion": "Crea tags; SOC monitorea", "herramienta": "MDI Entity tags", "evidencia": "Lista honeytoken + regla P1", "geo_entra": "GAP", "geo_mdi": "MDI D-03, M-03, AH-03", "marco": "entity tags", "url": "https://learn.microsoft.com/en-us/defender-for-identity/entity-tags", "crit": "Alta", "cierre": "≥1 cuenta honeytoken y ≥1 dispositivo; grupos Tier 0 tagged Sensitive; regla de alerta P1 documentada.", "validacion": "Portal entity tags. Uso de honeytoken sin incidente = no cierre.", "no_cierra": "Tags incompletos; honeytoken en DA real.", "impacto": "Alto", "probabilidad": "Media", "residual": "Ruido; no hay canario."}, {"id": "P-29", "semana": "3", "dia": "15-21", "fase": "Recuperacion", "actividad": "Backup inmutable del bosque (retención, air-gap, identidades que restauran)", "objetivo": "Backup del bosque es Tier 0.", "modo": "Verifica IAM", "area": "Backup", "rol": "Backup Owner", "accion": "Exige diseño + evidencia", "herramienta": "Backup corporativo", "evidencia": "Diseño + job inmutable OK", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "ransomware prepare; CP-9", "url": "https://learn.microsoft.com/en-us/security/ransomware/protect-against-ransomware-phase1", "crit": "Critica", "cierre": "Documento de diseño: inmutabilidad o air-gap, retención ≥ ciclo de dwell+detección, cuentas de restore no son DA cotidianos, hipervisor/backup en Tier 0. Job reciente inmutable. Distinto de P-21 (diseño vs prueba).", "validacion": "Diseño + captura de immutability/WORM. Backup en misma red que DA sin control = no cierre.", "no_cierra": "Backup de VM del DC en el mismo cluster.", "impacto": "Muy alto", "probabilidad": "Media", "residual": "Ransomware borra el único restore."}, {"id": "P-30", "semana": "2", "dia": "10-14", "fase": "Inventario", "actividad": "Hipervisores de DC como Tier 0 (separación de admins)", "objetivo": "Compromiso del hipervisor falsifica el DC.", "modo": "Verifica IAM", "area": "Hipervisor / Virtualización", "rol": "Virtualization Owner", "accion": "Exige separación de roles", "herramienta": "vCenter / Hyper-V / diseño", "evidencia": "Diagrama + lista de admins del cluster", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "Securing DCs", "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack", "crit": "Alta", "cierre": "Cluster/host de DC con admins ≠ granja general. Lista de admins. No admin cotidiano de file servers.", "validacion": "Lista vs directorio de admins de virtualización general. Solapamiento no exceptuado = no cierre.", "no_cierra": "'Están en VLAN de servers'.", "impacto": "Alto", "probabilidad": "Media", "residual": "Bypass de todos los controles del SO del DC."}, {"id": "P-31", "semana": "1", "dia": "2-7", "fase": "Deteccion", "actividad": "Connect Health / PHS: ciclos sin error; versión Connect en 12 meses", "objetivo": "Híbrido es persistencia.", "modo": "Verifica IAM", "area": "Hybrid Identity", "rol": "Hybrid Identity Administrator", "accion": "Verifica dashboard; exige upgrade", "herramienta": "Entra Connect Health", "evidencia": "Healthy + versión vs Learn", "geo_entra": "Entra D-08, M-03", "geo_mdi": "GAP", "marco": "Connect version history", "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/reference-connect-version-history", "crit": "Alta", "cierre": "Connect Health Healthy. Versión dentro de ventana de soporte Learn (12 meses). Staging documentado.", "validacion": "Captura versión vs tabla Learn. Export errors = 0 o ticket.", "no_cierra": "Connect 1.x / fuera de soporte 'porque funciona'.", "impacto": "Alto", "probabilidad": "Alta", "residual": "Sync como persistencia; bajas no se proyectan."}, {"id": "P-32", "semana": "2", "dia": "8-14", "fase": "Remediacion", "actividad": "Cuentas privilegiadas Entra no sincronizadas (cloud-only para roles admin)", "objetivo": "Pivot híbrido.", "modo": "Ejecuta IAM", "area": "IAM", "rol": "IAM Lead", "accion": "Migra admins a cloud-only", "herramienta": "Exposure Management + Entra roles", "evidencia": "0 admins sincronizados", "geo_entra": "Entra M-04", "geo_mdi": "GAP", "marco": "privileged accounts ops", "url": "https://learn.microsoft.com/en-us/entra/architecture/security-operations-privileged-accounts", "crit": "Alta", "cierre": "0 usuarios con roles privilegiados Entra y onPremisesSyncEnabled=true, salvo excepción ≤90 días.", "validacion": "Export de roles vs sync. Un GA sync = no cierre.", "no_cierra": "Admins 'también en la nube' sincronizados.", "impacto": "Alto", "probabilidad": "Alta", "residual": "Compromiso AD = Global Admin."}], "cad": [{"id": "CAD-D-01", "semana": "Cadencia", "dia": "Diaria", "fase": "Monitoreo", "actividad": "Turno GEO Entra D-01 y MDI D-01/D-02 (risky High, dashboard, cola XDR)", "objetivo": "IAM no tria L1.", "modo": "Verifica IAM", "area": "SOC", "rol": "SOC L1/L2", "accion": "Revisa excepción", "herramienta": "GEO Entra/MDI", "evidencia": "Cola High=0 sin acción o ticket", "geo_entra": "Entra D-01", "geo_mdi": "MDI D-01, D-02", "marco": "ops-guide daily", "url": "https://learn.microsoft.com/en-us/defender-for-identity/ops-guide/ops-guide-daily", "crit": "Critica", "cierre": "Bitácora del día: High identidad con owner y tiempo.", "validacion": "Muestreo aleatorio 1 día/semana por IAM.", "no_cierra": "Cola verde por cierre masivo sin investigación.", "impacto": "Muy alto", "probabilidad": "Alta", "residual": "Pre-ransom no atendido."}, {"id": "CAD-D-02", "semana": "Cadencia", "dia": "Diaria", "fase": "Monitoreo", "actividad": "Health issues MDI y cobertura sensores", "objetivo": "Caída de sensor = ceguera.", "modo": "Verifica IAM", "area": "Identity Platform / SOC", "rol": "Identity Platform Admin", "accion": "Exige 0 críticas o excepción", "herramienta": "MDI Health issues", "evidencia": "Open=0 críticas", "geo_entra": "GAP", "geo_mdi": "MDI D-04", "marco": "health-alerts", "url": "https://learn.microsoft.com/en-us/defender-for-identity/health-alerts", "crit": "Critica", "cierre": "High health = 0 o excepción del día.", "validacion": "Export health. Sensor Stopped >4 h = incumplimiento.", "no_cierra": "Health 'conocido'.", "impacto": "Muy alto", "probabilidad": "Alta", "residual": "Hueco de protocolo."}, {"id": "CAD-D-03", "semana": "Cadencia", "dia": "Diaria", "fase": "Monitoreo", "actividad": "Break-glass: 0 sign-in no autorizado; roles fuera de PIM", "objetivo": "Sev 0.", "modo": "Verifica IAM", "area": "SOC L2", "rol": "SOC L2", "accion": "Confirma alerta limpia", "herramienta": "Entra sign-in / audit", "evidencia": "Bitácora Sev 0 limpia", "geo_entra": "Entra D-03", "geo_mdi": "GAP", "marco": "emergency access", "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access", "crit": "Critica", "cierre": "Cero sign-in no de simulacro. Si hay sign-in: incidente P1.", "validacion": "Log diario.", "no_cierra": "Alerta deshabilitada por ruido.", "impacto": "Muy alto", "probabilidad": "Baja", "residual": "Uso furtivo de emergencia."}, {"id": "CAD-D-04", "semana": "Cadencia", "dia": "Diaria", "fase": "Monitoreo", "actividad": "Honeytoken y cambios a grupos Tier 0", "objetivo": "Toque = P1.", "modo": "Verifica IAM", "area": "SOC", "rol": "SOC L1/L2", "accion": "Exige conciliación", "herramienta": "MDI alerts", "evidencia": "Conciliación firmada", "geo_entra": "GAP", "geo_mdi": "MDI D-03", "marco": "entity tags", "url": "https://learn.microsoft.com/en-us/defender-for-identity/entity-tags", "crit": "Critica", "cierre": "Alertas de honeytoken/Tier 0 conciliadas el mismo día.", "validacion": "Cola filtrada.", "no_cierra": "Tuning que silencia honeytoken.", "impacto": "Muy alto", "probabilidad": "Media", "residual": "Canario ciego."}, {"id": "CAD-D-05", "semana": "Cadencia", "dia": "Diaria", "fase": "Monitoreo", "actividad": "Connect Health / PHS sin error de exportación", "objetivo": "Bajas deben proyectarse.", "modo": "Verifica IAM", "area": "Hybrid Identity", "rol": "Hybrid Identity Administrator", "accion": "Confirma Healthy", "herramienta": "Connect Health", "evidencia": "Dashboard Healthy", "geo_entra": "Entra D-08", "geo_mdi": "GAP", "marco": "Entra ops infrastructure", "url": "https://learn.microsoft.com/en-us/entra/architecture/security-operations-infrastructure", "crit": "Alta", "cierre": "Healthy o ticket <24 h.", "validacion": "Captura.", "no_cierra": "Error crónico.", "impacto": "Alto", "probabilidad": "Media", "residual": "Identidades revocadas siguen en cloud."}, {"id": "CAD-W-01", "semana": "Cadencia", "dia": "Semanal", "fase": "Excelencia operacional", "actividad": "ISPM / Secure Score Identity Crit/High con owner", "objetivo": "Cerrar explotables.", "modo": "Ejecuta IAM", "area": "IAM", "rol": "Identity Architect", "accion": "Asigna remediación", "herramienta": "Secure Score Identity", "evidencia": "Export + tickets", "geo_entra": "Entra M-04", "geo_mdi": "MDI S-01", "marco": "ISPA", "url": "https://learn.microsoft.com/en-us/defender-for-identity/security-assessment", "crit": "Critica", "cierre": "Crit/High nuevas de la semana con owner. Vencidas con escalamiento.", "validacion": "CSV semanal.", "no_cierra": "Score sube, Crit iguales.", "impacto": "Muy alto", "probabilidad": "Alta", "residual": "Backlog eterno."}, {"id": "CAD-W-02", "semana": "Cadencia", "dia": "Semanal", "fase": "Deteccion", "actividad": "Caza AD kill-chain 7 días", "objetivo": "SOC ejecuta; IAM lee.", "modo": "Verifica IAM", "area": "SOC L3", "rol": "SOC L3", "accion": "Verifica ejecución", "herramienta": "Advanced Hunting", "evidencia": "KQL + hipótesis", "geo_entra": "GAP", "geo_mdi": "MDI S-02", "marco": "ops-guide weekly", "url": "https://learn.microsoft.com/en-us/defender-for-identity/ops-guide/ops-guide-weekly", "crit": "Alta", "cierre": "Queries de la semana archivadas.", "validacion": "Timestamp.", "no_cierra": "Caza trimestral.", "impacto": "Alto", "probabilidad": "Alta", "residual": "Actividad agéntica no vista."}, {"id": "CAD-W-03", "semana": "Cadencia", "dia": "Semanal", "fase": "Remediacion", "actividad": "Attack paths hacia Tier 0", "objetivo": "Cortar caminos.", "modo": "Ejecuta IAM", "area": "IAM + SOC L3", "rol": "Identity Architect", "accion": "Ordena saneamiento ACL", "herramienta": "Attack paths", "evidencia": "Reporte + tickets", "geo_entra": "GAP", "geo_mdi": "MDI S-03", "marco": "MDI whats-new", "url": "https://learn.microsoft.com/en-us/defender-for-identity/whats-new", "crit": "Alta", "cierre": "Caminos High con ticket o cierre.", "validacion": "Export paths.", "no_cierra": "Informe sin ticket.", "impacto": "Alto", "probabilidad": "Alta", "residual": "Camino BloodHound abierto."}, {"id": "CAD-W-04", "semana": "Cadencia", "dia": "Semanal", "fase": "Remediacion", "actividad": "Emisores NTLMv1 / LDAP simple bind — plan de apagado", "objetivo": "Inventario continuo.", "modo": "Ejecuta IAM", "area": "IAM + apps", "rol": "Identity Admin", "accion": "Actualiza plan", "herramienta": "IdentityLogonEvents", "evidencia": "Reporte emisores", "geo_entra": "GAP", "geo_mdi": "MDI S-04", "marco": "ISPA", "url": "https://learn.microsoft.com/en-us/defender-for-identity/security-assessment", "crit": "Alta", "cierre": "Lista de emisores con owner de app y fecha de apagado.", "validacion": "Hunting semanal.", "no_cierra": "Plan sin fechas.", "impacto": "Alto", "probabilidad": "Media", "residual": "No se puede enforce signing."}, {"id": "CAD-W-05", "semana": "Cadencia", "dia": "Semanal", "fase": "Gobierno", "actividad": "CA Insights: Not applied; Report-only; Microsoft-managed 45 días", "objetivo": "Cerrar huecos CA.", "modo": "Ejecuta IAM", "area": "IAM CA Admin", "rol": "Conditional Access Administrator", "accion": "Revisa workbook", "herramienta": "CA Insights", "evidencia": "Snapshot", "geo_entra": "Entra S-01", "geo_mdi": "GAP", "marco": "CA managed policies", "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/managed-policies", "crit": "Alta", "cierre": "Privilegios Not applied = 0 o ticket. Report-only con fecha de enforce.", "validacion": "Workbook.", "no_cierra": "Políticas en report-only eterno.", "impacto": "Alto", "probabilidad": "Media", "residual": "MFA no aplica a privilegiados."}, {"id": "CAD-W-06", "semana": "Cadencia", "dia": "Semanal", "fase": "Gobierno", "actividad": "Sensor management v3 vs v2; action account", "objetivo": "Migración controlada.", "modo": "Ejecuta IAM", "area": "Identity Platform", "rol": "Identity Platform Admin", "accion": "Revisa pendientes", "herramienta": "Sensor management", "evidencia": "Export versiones", "geo_entra": "GAP", "geo_mdi": "MDI S-06", "marco": "migrate v3", "url": "https://learn.microsoft.com/en-us/defender-for-identity/deploy/migrate-to-sensor-v3", "crit": "Alta", "cierre": "Plan de migración con OS/CU.", "validacion": "Export.", "no_cierra": "Mezcla v2/v3 sin plan.", "impacto": "Medio", "probabilidad": "Media", "residual": "Cobertura desigual."}, {"id": "CAD-W-07", "semana": "Cadencia", "dia": "Semanal", "fase": "Excelencia operacional", "actividad": "Maester o ScubaGear en pipeline", "objetivo": "Regresión de tenant.", "modo": "Ejecuta IAM", "area": "IAM Security Engineer", "rol": "Identity Security Engineer", "accion": "Revisa fallos", "herramienta": "Maester / ScubaGear", "evidencia": "HTML", "geo_entra": "Entra S-06", "geo_mdi": "GAP", "marco": "maester.dev", "url": "https://maester.dev", "crit": "Media", "cierre": "Run semanal o excepción de no adopción con caducidad.", "validacion": "Artefacto CI.", "no_cierra": "Adoptado y rojo ignorado.", "impacto": "Medio", "probabilidad": "Media", "residual": "Drift silencioso."}, {"id": "CAD-M-01", "semana": "Cadencia", "dia": "Mensual", "fase": "Gobierno", "actividad": "Alertas PIM; <5 GA humanos elegibles; 0 permanentes humanos", "objetivo": "Higiene privilegiada cloud.", "modo": "Ejecuta IAM", "area": "IAM", "rol": "Privileged Role Administrator", "accion": "Resuelve alertas", "herramienta": "PIM Alerts", "evidencia": "CSV=0", "geo_entra": "Entra M-01", "geo_mdi": "MDI M-04", "marco": "PIM alerts", "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-configure-security-alerts", "crit": "Critica", "cierre": "Alertas PIM 0 o ticket. Nómina GA cumple umbral.", "validacion": "Export mensual.", "no_cierra": "GA 'de servicio' permanente humano.", "impacto": "Muy alto", "probabilidad": "Media", "residual": "Acumulación de privilegio cloud."}, {"id": "CAD-M-02", "semana": "Cadencia", "dia": "Mensual", "fase": "Inventario", "actividad": "Versión Entra Connect vs 12 meses; staging upgrade", "objetivo": "Fin de soporte.", "modo": "Verifica IAM", "area": "Hybrid Identity", "rol": "Hybrid Identity Administrator", "accion": "Exige upgrade", "herramienta": "version history", "evidencia": "Informe versión", "geo_entra": "Entra M-03", "geo_mdi": "GAP", "marco": "Connect version", "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/reference-connect-version-history", "crit": "Alta", "cierre": "Versión en ventana o cambio calendarizado.", "validacion": "Tabla Learn vs build.", "no_cierra": "Fuera de soporte.", "impacto": "Alto", "probabilidad": "Media", "residual": "Sync explotable."}, {"id": "CAD-M-03", "semana": "Cadencia", "dia": "Mensual", "fase": "Inventario", "actividad": "NHI / Agent ID / Entity tags refresh", "objetivo": "Dueños vigentes.", "modo": "Ejecuta IAM", "area": "IAM", "rol": "Identity Architect", "accion": "Actualiza inventario", "herramienta": "Assets; tags", "evidencia": "CSV NHI", "geo_entra": "Entra S-05", "geo_mdi": "MDI M-03", "marco": "entity tags", "url": "https://learn.microsoft.com/en-us/defender-for-identity/entity-tags", "crit": "Alta", "cierre": "CSV mensual; owners no 'vacío'.", "validacion": "Diff vs mes previo.", "no_cierra": "Inventario muerto.", "impacto": "Alto", "probabilidad": "Alta", "residual": "NHI huérfano."}, {"id": "CAD-M-04", "semana": "Cadencia", "dia": "Mensual", "fase": "Excelencia operacional", "actividad": "Identity Security Initiative vs target; Domain investigation", "objetivo": "Postura estructural.", "modo": "Ejecuta IAM", "area": "IAM", "rol": "Identity Architect", "accion": "Informa a CISO", "herramienta": "Exposure Initiatives", "evidencia": "Reporte mensual", "geo_entra": "GAP", "geo_mdi": "MDI M-02", "marco": "Identity Security initiative", "url": "https://learn.microsoft.com/en-us/defender-for-identity/identity-security-initiative", "crit": "Alta", "cierre": "Reporte con gap vs target y decisiones.", "validacion": "PDF/CSV del mes.", "no_cierra": "Score sin decisiones.", "impacto": "Alto", "probabilidad": "Media", "residual": "Postura no gobernada."}, {"id": "CAD-M-05", "semana": "Cadencia", "dia": "Mensual", "fase": "Excelencia operacional", "actividad": "What's new MDI + Message Center; CU sensores", "objetivo": "Plataforma no se opera sola.", "modo": "Verifica IAM", "area": "Identity Platform + Patch", "rol": "Identity Platform Admin", "accion": "Convierte avisos en tareas", "herramienta": "Message Center", "evidencia": "Registro de cambios", "geo_entra": "GAP", "geo_mdi": "MDI M-05", "marco": "ops-guide monthly", "url": "https://learn.microsoft.com/en-us/defender-for-identity/ops-guide/ops-guide-monthly", "crit": "Media", "cierre": "Al menos una revisión mensual registrada.", "validacion": "Notas.", "no_cierra": "Avisos ignorados.", "impacto": "Medio", "probabilidad": "Media", "residual": "Capacidad deprecada en producción."}, {"id": "CAD-M-06", "semana": "Cadencia", "dia": "Mensual", "fase": "Gobierno", "actividad": "Tuning/exclusiones MDI: vigencia, no puntos ciegos", "objetivo": "Exclusión global es ceguera.", "modo": "Verifica IAM", "area": "SOC Lead", "rol": "SOC Lead", "accion": "Aprueba depuración", "herramienta": "Alert tuning", "evidencia": "Acta mensual", "geo_entra": "GAP", "geo_mdi": "MDI M-01", "marco": "ops-guide monthly", "url": "https://learn.microsoft.com/en-us/defender-for-identity/ops-guide/ops-guide-monthly", "crit": "Media", "cierre": "Exclusiones con owner y caducidad. Ninguna exclusión de honeytoken/DA.", "validacion": "Lista de exclusions.", "no_cierra": "Exclusión eterna.", "impacto": "Alto", "probabilidad": "Media", "residual": "Ataque silenciado."}, {"id": "CAD-T-01", "semana": "Cadencia", "dia": "Trimestral", "fase": "Gobierno", "actividad": "Simulacro break-glass ≤90 días + alerta Sev 0", "objetivo": "Operatividad de emergencia.", "modo": "Ejecuta IAM", "area": "IAM + SOC + custodios", "rol": "IAM Lead", "accion": "Ejecuta simulacro avisando SOC", "herramienta": "PAW + Entra", "evidencia": "Acta ≤90 días", "geo_entra": "Entra T-01", "geo_mdi": "GAP", "marco": "emergency access", "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access", "crit": "Critica", "cierre": "Acta de simulacro ≤90 días, alerta recibida, acceso logrado, secretos rotados si se expusieron.", "validacion": "Fecha acta. >90 días = vencido.", "no_cierra": "Cuentas que 'seguro funcionan'.", "impacto": "Muy alto", "probabilidad": "Media", "residual": "Emergencia inoperable."}, {"id": "CAD-T-02", "semana": "Cadencia", "dia": "Trimestral", "fase": "Excelencia operacional", "actividad": "Test-MdiReadiness.ps1 todos los dominios; alta de DC con sensor inmediato", "objetivo": "Alta de DC sin sensor = hueco.", "modo": "Ejecuta IAM", "area": "Identity Platform + AD", "rol": "Identity Platform Admin", "accion": "Ejecuta y corrige", "herramienta": "Test-MdiReadiness.ps1", "evidencia": "HTML sin fallos", "geo_entra": "GAP", "geo_mdi": "MDI T-01", "marco": "ops-guide quarterly", "url": "https://learn.microsoft.com/en-us/defender-for-identity/ops-guide/ops-guide-quarterly", "crit": "Alta", "cierre": "Run trimestral + procedimiento de alta de DC incluye sensor día 0.", "validacion": "HTML + procedimiento.", "no_cierra": "DC nuevo 30 días sin sensor.", "impacto": "Alto", "probabilidad": "Media", "residual": "Hueco en altas."}, {"id": "CAD-T-03", "semana": "Cadencia", "dia": "Trimestral", "fase": "Recuperacion", "actividad": "Restore test bosque AD", "objetivo": "IAM verifica acta.", "modo": "Verifica IAM", "area": "Backup", "rol": "Backup Owner", "accion": "Exige restore", "herramienta": "Backup corporativo", "evidencia": "Acta restore", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "CP-9", "url": "https://learn.microsoft.com/en-us/security/ransomware/protect-against-ransomware-phase1", "crit": "Critica", "cierre": "Acta ≤90 días (objeto o bosque).", "validacion": "Acta. Job backup ≠ restore.", "no_cierra": "Job verde.", "impacto": "Muy alto", "probabilidad": "Media", "residual": "No hay recuperabilidad."}, {"id": "CAD-T-04", "semana": "Cadencia", "dia": "Trimestral", "fase": "Recuperacion", "actividad": "Restore objeto Entra SoA cloud + difference report", "objetivo": "No restaura SoA on-prem.", "modo": "Ejecuta IAM", "area": "IAM", "rol": "IAM Lead", "accion": "Prueba cloud", "herramienta": "Entra Backup", "evidencia": "Acta restore cloud", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "recovery model", "url": "https://learn.microsoft.com/en-us/entra/backup/backup-difference-report-recovery-model", "crit": "Alta", "cierre": "Restore de prueba trimestral.", "validacion": "Acta.", "no_cierra": "Standard off.", "impacto": "Alto", "probabilidad": "Media", "residual": "Borrado cloud irreversible."}, {"id": "CAD-T-05", "semana": "Cadencia", "dia": "Trimestral", "fase": "Deteccion", "actividad": "Purple team identidad o tabletop", "objetivo": "Mínimo tabletop.", "modo": "Verifica IAM", "area": "SOC / Purple Team", "rol": "SOC L3", "accion": "Convoca ejercicio", "herramienta": "GEO T-02; SM-01", "evidencia": "Informe ejercicio", "geo_entra": "Entra T-02", "geo_mdi": "MDI SM-01", "marco": "security testing", "url": "https://learn.microsoft.com/en-us/defender-for-identity/security-testing-best-practices", "crit": "Media", "cierre": "Informe con hallazgos y tickets.", "validacion": "Informe.", "no_cierra": "Ejercicio sin tickets.", "impacto": "Medio", "probabilidad": "Media", "residual": "Controles no ensayados."}, {"id": "CAD-T-06", "semana": "Cadencia", "dia": "Trimestral", "fase": "Excelencia operacional", "actividad": "AD Security ODA si Unified — no es IR", "objetivo": "Instrumento periódico.", "modo": "Ejecuta IAM", "area": "IAM + AD", "rol": "IAM Lead", "accion": "Solicita ODA", "herramienta": "Engage Center", "evidencia": "Informe + backlog", "geo_entra": "GAP", "geo_mdi": "GAP", "marco": "AD Security ODA", "url": "https://learn.microsoft.com/en-us/services-hub/microsoft-engage-center/health/getting-started-adsecurity", "crit": "Media", "cierre": "Informe ODA o N/A por falta de Unified documentado. Hallazgos en backlog ISPM.", "validacion": "Informe. ODA durante IR = mal uso.", "no_cierra": "ODA como teatro.", "impacto": "Medio", "probabilidad": "Baja", "residual": "Puntos ciegos de proceso."}, {"id": "CAD-S-01", "semana": "Cadencia", "dia": "Semestral", "fase": "Deteccion", "actividad": "Purple team historia híbrida completa", "objetivo": "GEO MDI SM-01.", "modo": "Verifica IAM", "area": "Purple Team + SOC", "rol": "Purple Team", "accion": "Exige informe ATT&CK", "herramienta": "security testing", "evidencia": "Informe semestral", "geo_entra": "GAP", "geo_mdi": "MDI SM-01", "marco": "testing best practices", "url": "https://learn.microsoft.com/en-us/defender-for-identity/security-testing-best-practices", "crit": "Alta", "cierre": "Informe ATT&CK con cobertura de las 17 técnicas CISA (muestra).", "validacion": "Informe.", "no_cierra": "Solo phishing a usuarios.", "impacto": "Alto", "probabilidad": "Media", "residual": "Caminos no ensayados."}, {"id": "CAD-S-02", "semana": "Cadencia", "dia": "Semestral", "fase": "Gobierno", "actividad": "CA de contingencia, resiliencia PHS, auditoría cross-tenant", "objetivo": "Continuidad de autenticación.", "modo": "Ejecuta IAM", "area": "IAM + Arquitectura", "rol": "IAM Lead", "accion": "Ejecuta prueba", "herramienta": "CA + cross-tenant", "evidencia": "Acta semestral", "geo_entra": "Entra SM-01", "geo_mdi": "GAP", "marco": "resilient controls", "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-resilient-controls", "crit": "Media", "cierre": "Acta de prueba de controles resilientes.", "validacion": "Acta.", "no_cierra": "Single IdP sin plan.", "impacto": "Medio", "probabilidad": "Baja", "residual": "Outage de autenticación."}, {"id": "CAD-A-01", "semana": "Cadencia", "dia": "Anual", "fase": "Recuperacion", "actividad": "Tabletop compromiso de bosque + dual-reset KRBTGT en lab", "objetivo": "No producción salvo IR.", "modo": "Ejecuta IAM", "area": "CISO + IR + AD", "rol": "CISO / IR Lead", "accion": "Convoca simulacro", "herramienta": "NIST 800-61; forest recovery", "evidencia": "Acta anual", "geo_entra": "GAP", "geo_mdi": "MDI A-01", "marco": "800-61; CM0050", "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final", "crit": "Alta", "cierre": "Acta anual con lecciones y cambios a runbooks.", "validacion": "Acta. Dual-reset en prod 'para practicar' = no cierre, incidente.", "no_cierra": "Tabletop sin AD.", "impacto": "Alto", "probabilidad": "Baja", "residual": "IR de bosque improvisado."}, {"id": "CAD-A-02", "semana": "Cadencia", "dia": "Anual", "fase": "Gobierno", "actividad": "Zero Trust Assessment pilar Identidad", "objetivo": "GEO Entra A-01.", "modo": "Ejecuta IAM", "area": "IAM + GRC", "rol": "IAM Lead + GRC", "accion": "Ejecuta assessment", "herramienta": "ZT Assessment", "evidencia": "Reporte anual", "geo_entra": "Entra A-01", "geo_mdi": "GAP", "marco": "ZT assessment", "url": "https://learn.microsoft.com/en-us/security/zero-trust/assessment/overview", "crit": "Media", "cierre": "Reporte y gaps en backlog.", "validacion": "Reporte.", "no_cierra": "Assessment sin owners.", "impacto": "Medio", "probabilidad": "Baja", "residual": "ZT como lámina."}, {"id": "CAD-A-03", "semana": "Cadencia", "dia": "Anual", "fase": "Inventario", "actividad": "Ciclo de vida SO DC; E5/MDI vs DfS P2", "objetivo": "No inflar cobertura.", "modo": "Ejecuta IAM", "area": "IAM + Arquitectura + FinOps", "rol": "Enterprise Identity Architect", "accion": "Informa gaps de SKU", "herramienta": "Admin center + MDC", "evidencia": "Informe licencias", "geo_entra": "Entra M-05", "geo_mdi": "MDI A-02", "marco": "DfS plan", "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/plan-defender-for-servers-select-plan", "crit": "Media", "cierre": "Informe: qué está incluido, adquirible, gap.", "validacion": "Informe. E5 presentado como P2.", "no_cierra": "SKU confundido con control.", "impacto": "Medio", "probabilidad": "Media", "residual": "Cobertura ficticia."}, {"id": "CAD-AH-01", "semana": "Cadencia", "dia": "Ad-Hoc", "fase": "Remediacion", "actividad": "Playbook DCSync / Golden / Diamond — no isolation de DC", "objetivo": "GEO MDI AH-01.", "modo": "Verifica IAM", "area": "SOC L3 + AD", "rol": "SOC Identity Responder", "accion": "Activa IR; verifica no aislamiento", "herramienta": "GEO MDI AH-01", "evidencia": "Incidente XDR", "geo_entra": "Entra AH-02", "geo_mdi": "MDI AH-01", "marco": "remediation-actions", "url": "https://learn.microsoft.com/en-us/defender-for-identity/remediation-actions", "crit": "Critica", "cierre": "Incidente con playbook AH-01; DC no aislado; IAM en el canal. Post-mortem 5 días.", "validacion": "Action center sin Isolate machine en DC. Isolate = fallo de control.", "no_cierra": "IR de malware de endpoint.", "impacto": "Muy alto", "probabilidad": "Media (condicional)", "residual": "Disponibilidad o persistencia."}, {"id": "CAD-AH-02", "semana": "Cadencia", "dia": "Ad-Hoc", "fase": "Remediacion", "actividad": "Playbook AD CS ESC / Certighost", "objetivo": "GEO MDI AH-02.", "modo": "Verifica IAM", "area": "SOC L3 + PKI", "rol": "PKI + SOC", "accion": "Exige CRL", "herramienta": "GEO MDI AH-02", "evidencia": "CRL + plantilla", "geo_entra": "GAP", "geo_mdi": "MDI AH-02", "marco": "whats-new", "url": "https://learn.microsoft.com/en-us/defender-for-identity/whats-new", "crit": "Critica", "cierre": "Plantilla cerrada; certificados revocados; assessment de persistencia.", "validacion": "CRL + ticket plantilla.", "no_cierra": "Reset de passwords sin CS.", "impacto": "Muy alto", "probabilidad": "Media (condicional)", "residual": "Persistencia por certificado."}, {"id": "CAD-AH-03", "semana": "Cadencia", "dia": "Ad-Hoc", "fase": "Remediacion", "actividad": "Playbook token theft / AiTM Entra", "objetivo": "GEO Entra AH-01.", "modo": "Verifica IAM", "area": "SOC ITDR", "rol": "SOC L2/L3", "accion": "Exige revoke sessions", "herramienta": "GEO Entra AH-01", "evidencia": "revokeSignInSessions", "geo_entra": "Entra AH-01", "geo_mdi": "GAP", "marco": "token-theft-playbook", "url": "https://learn.microsoft.com/en-us/security/operations/token-theft-playbook", "crit": "Critica", "cierre": "Sesiones revocadas; CA de privilegiados; tokens refresh invalidados.", "validacion": "Log revoke. Password reset solo = no cierre.", "no_cierra": "Reset de password sin revoke.", "impacto": "Muy alto", "probabilidad": "Media (condicional)", "residual": "Sesión persistente cloud."}]}</script>
+<script>
+(function () {
+  var DATA = JSON.parse(document.getElementById("data").textContent);
+  var EST = ["Pendiente","En Progreso","Completado","Bloqueado","No Aplica","Verificado"];
+  var KEY = "iam-dir-trust-v2";
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { store = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  function st(id) {
+    if (!store[id]) store[id] = { estado:"Pendiente", resp:"", evid:"", notas:"", verif:"", riesgoHasta:"" };
+    return store[id];
+  }
+  function closed(s) { return s === "Completado" || s === "Verificado"; }
+  function openish(s) { return s === "Pendiente" || s === "En Progreso" || s === "Bloqueado" || !s; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[c]; }); }
+  function chipCrit(c) { var k = c === "Critica" ? "crit" : c === "Alta" ? "alta" : "media"; return '<span class="chip ' + k + '">' + esc(c) + "</span>"; }
+  function chipModo(m) { return '<span class="chip ' + (m === "Verifica IAM" ? "ver" : "ej") + '">' + esc(m) + "</span>"; }
+  function live(msg) { document.getElementById("live").textContent = msg; }
+
+  /* Tabs */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function showTab(id, focus) {
+    tabs.forEach(function (t) {
+      var on = t.id === "tab-" + id;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      var p = document.getElementById(t.getAttribute("aria-controls"));
+      if (on) p.removeAttribute("hidden"); else p.setAttribute("hidden", "");
+    });
+    if (focus) document.getElementById("tab-" + id).focus();
+    history.replaceState(null, "", "#" + id);
+    live("Sección " + id);
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { showTab(t.id.replace("tab-", ""), false); });
+    t.addEventListener("keydown", function (e) {
+      var next = i;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (i + 1) % tabs.length;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      showTab(tabs[next].id.replace("tab-", ""), true);
+    });
+  });
+  document.querySelectorAll("[data-goto]").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); showTab(a.getAttribute("data-goto"), true); });
+  });
+  var hash = (location.hash || "#uso").replace("#", "");
+  if (!document.getElementById("tab-" + hash)) hash = "uso";
+  showTab(hash, false);
+
+  var startEl = document.getElementById("startDate");
+  var ownerEl = document.getElementById("ownerName");
+  var startUso = document.getElementById("startDateUso");
+  var ownerUso = document.getElementById("ownerNameUso");
+  var aliasEl = document.getElementById("orgAlias");
+  function syncMetaFields() {
+    startEl.value = store._start || "";
+    ownerEl.value = store._owner || "";
+    if (startUso) startUso.value = store._start || "";
+    if (ownerUso) ownerUso.value = store._owner || "";
+    if (aliasEl) aliasEl.value = store._alias || "";
+    var stt = document.getElementById("dataStatus");
+    if (stt) {
+      var n = 0;
+      Object.keys(store).forEach(function (k) { if (k.charAt(0) !== "_") n++; });
+      stt.textContent = (store._alias ? "Alias: " + store._alias + ". " : "Sin alias. ") +
+        (store._owner ? "Accountable: " + store._owner + ". " : "Accountable no nombrado. ") +
+        (store._start ? "Inicio: " + store._start + ". " : "Sin fecha de inicio. ") +
+        "Actividades con estado local: " + n + ".";
+    }
+  }
+  function bindMeta(el, key) {
+    if (!el) return;
+    el.addEventListener("change", function () {
+      store[key] = el.value;
+      save();
+      syncMetaFields();
+      meta();
+    });
+  }
+  bindMeta(startEl, "_start");
+  bindMeta(ownerEl, "_owner");
+  bindMeta(startUso, "_start");
+  bindMeta(ownerUso, "_owner");
+  bindMeta(aliasEl, "_alias");
+  syncMetaFields();
+
+  function meta() {
+    var t = new Date();
+    document.getElementById("todayLbl").textContent = t.toISOString().slice(0, 10);
+    if (!store._start) { document.getElementById("dayLbl").textContent = "—"; document.getElementById("endLbl").textContent = "—"; return; }
+    var s = new Date(store._start + "T00:00:00");
+    var day = Math.max(1, Math.min(21, Math.floor((t - s) / 86400000) + 1));
+    document.getElementById("dayLbl").textContent = String(day);
+    document.getElementById("endLbl").textContent = new Date(s.getTime() + 20 * 86400000).toISOString().slice(0, 10);
+  }
+
+  function kpis(rows, el) {
+    var n = rows.length;
+    var done = rows.filter(function (r) { return closed(st(r.id).estado); }).length;
+    var critOpen = rows.filter(function (r) { return r.crit === "Critica" && openish(st(r.id).estado); }).length;
+    var ver = rows.filter(function (r) { return r.modo === "Verifica IAM"; }).length;
+    var pct = n ? Math.round(100 * done / n) : 0;
+    el.innerHTML =
+      '<div class="kpi"><span>Actividades</span><b>' + n + "</b></div>" +
+      '<div class="kpi"><span>Cerradas</span><b>' + done + '</b><div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="kpi"><span>% cierre</span><b>' + pct + "%</b></div>" +
+      '<div class="kpi"><span>Críticas abiertas</span><b>' + critOpen + "</b></div>" +
+      '<div class="kpi"><span>Verifica IAM</span><b>' + ver + "</b></div>";
+  }
+
+  function canClose(id, estado, evid, riesgoHasta) {
+    if (estado === "Completado" || estado === "Verificado") {
+      if (!evid || evid.trim().length < 12) return "Indique evidencia (≥12 caracteres): ticket, export o acta.";
+    }
+    if (estado === "No Aplica") {
+      if (!riesgoHasta) return "No Aplica exige fecha de caducidad del riesgo (≤90 días recomendado).";
+    }
+    return "";
+  }
+
+  function pri(r) {
+    var s = st(r.id).estado;
+    if (closed(s) || s === "No Aplica") return { p: 9, label: "Cerrado" };
+    var sprint = r.semana === "1" || r.semana === "2" || r.semana === "3";
+    if (r.crit === "Critica" && sprint && openish(s)) return { p: 0, label: "P0" };
+    if (r.crit === "Critica" && r.dia === "Diaria") return { p: 0, label: "P0" };
+    if (r.crit === "Critica") return { p: 1, label: "P1" };
+    if (r.crit === "Alta" && sprint) return { p: 1, label: "P1" };
+    if (r.crit === "Alta") return { p: 2, label: "P2" };
+    return { p: 3, label: "P3" };
+  }
+
+  function openDlg(r) {
+    var s = st(r.id);
+    document.getElementById("dlgTitle").textContent = r.id + " — criterio de cierre";
+    document.getElementById("dlgBody").innerHTML =
+      "<p><strong>" + esc(r.actividad) + "</strong></p>" +
+      "<p>" + chipCrit(r.crit) + " " + chipModo(r.modo) + "</p>" +
+      "<p><strong>Cierra cuando:</strong> " + esc(r.cierre) + "</p>" +
+      "<p><strong>Cómo validar:</strong> " + esc(r.validacion) + "</p>" +
+      "<p><strong>No cierra si:</strong> " + esc(r.no_cierra) + "</p>" +
+      "<p><strong>Residual si queda abierto:</strong> " + esc(r.residual) + "</p>" +
+      "<p>Impacto " + esc(r.impacto) + " · Probabilidad " + esc(r.probabilidad) + "</p>" +
+      "<p>Evidencia requerida: " + esc(r.evidencia) + "</p>" +
+      (r.url ? "<p><a href='" + esc(r.url) + "' target='_blank' rel='noopener'>Fuente</a></p>" : "") +
+      "<p>Estado actual: " + esc(s.estado) + (s.evid ? " · " + esc(s.evid) : "") + "</p>";
+    document.getElementById("dlg").showModal();
+  }
+
+  function head() {
+    return "<thead><tr>" +
+      "<th scope='col'>ID</th><th scope='col'>Cuándo</th><th scope='col'>Actividad</th>" +
+      "<th scope='col'>Modo</th><th scope='col'>Cierre</th><th scope='col'>Estado</th>" +
+      "<th scope='col'>Responsable</th><th scope='col'>Evidencia</th><th scope='col'>Riesgo hasta</th>" +
+      "</tr></thead>";
+  }
+  function rowHtml(r) {
+    var s = st(r.id);
+    var opts = EST.map(function (e) { return "<option" + (s.estado === e ? " selected" : "") + ">" + e + "</option>"; }).join("");
+    var err = canClose(r.id, s.estado, s.evid, s.riesgoHasta);
+    return "<tr data-id='" + r.id + "'>" +
+      "<td><strong>" + r.id + "</strong><br>" + chipCrit(r.crit) + "<br><button type='button' class='ghost' data-dlg='" + r.id + "'>Criterio</button></td>" +
+      "<td>S" + esc(r.semana) + "<br>" + esc(r.dia) + "<br><span class='chip'>" + esc(r.fase) + "</span></td>" +
+      "<td><strong>" + esc(r.actividad) + "</strong><br><span style='color:var(--muted)'>" + esc(r.objetivo) + "</span></td>" +
+      "<td>" + chipModo(r.modo) + "<br>" + esc(r.area) + "</td>" +
+      "<td>" + esc(r.cierre) + "</td>" +
+      "<td><label class='sr' for='est-" + r.id + "'>Estado " + r.id + "</label><select id='est-" + r.id + "' data-f='estado'>" + opts + "</select>" +
+      (err ? "<span class='err'>" + esc(err) + "</span>" : "") + "</td>" +
+      "<td><label class='sr' for='resp-" + r.id + "'>Responsable " + r.id + "</label><input id='resp-" + r.id + "' type='text' data-f='resp' value='" + esc(s.resp) + "' /></td>" +
+      "<td><label class='sr' for='ev-" + r.id + "'>Evidencia " + r.id + "</label><input id='ev-" + r.id + "' type='text' data-f='evid' value='" + esc(s.evid) + "' /></td>" +
+      "<td><label class='sr' for='rh-" + r.id + "'>Riesgo hasta " + r.id + "</label><input id='rh-" + r.id + "' type='date' data-f='riesgoHasta' value='" + esc(s.riesgoHasta) + "' /></td>" +
+      "</tr>";
+  }
+  function bind(tbl) {
+    tbl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-dlg]");
+      if (!b) return;
+      var id = b.getAttribute("data-dlg");
+      var r = DATA.plan.concat(DATA.cad).filter(function (x) { return x.id === id; })[0];
+      if (r) openDlg(r);
+    });
+    tbl.addEventListener("change", function (e) {
+      var tr = e.target.closest("tr");
+      if (!tr || !tr.dataset.id) return;
+      var s = st(tr.dataset.id);
+      var f = e.target.getAttribute("data-f");
+      var val = e.target.value;
+      if (f === "estado") {
+        var err = canClose(tr.dataset.id, val, f === "evid" ? val : s.evid, s.riesgoHasta);
+        if ((val === "Completado" || val === "Verificado") && err) {
+          e.target.value = s.estado;
+          live(err);
+          alert(err);
+          return;
+        }
+        if (val === "No Aplica" && !s.riesgoHasta) {
+          live("Indique fecha de caducidad del riesgo.");
+        }
+      }
+      if (f === "evid" && (s.estado === "Completado" || s.estado === "Verificado")) {
+        var err2 = canClose(tr.dataset.id, s.estado, val, s.riesgoHasta);
+        if (err2) live(err2);
+      }
+      s[f] = val;
+      save();
+      refreshAll();
+    });
+  }
+
+  var fases = Array.from(new Set(DATA.plan.map(function (r) { return r.fase; }))).sort();
+  var fFase = document.getElementById("fFase");
+  fases.forEach(function (f) { var o = document.createElement("option"); o.textContent = f; fFase.appendChild(o); });
+
+  function renderPlan() {
+    var q = (document.getElementById("qPlan").value || "").toLowerCase();
+    var extra = { semana: document.getElementById("fSem").value, modo: document.getElementById("fModo").value, crit: document.getElementById("fCrit").value, estado: document.getElementById("fEst").value, fase: document.getElementById("fFase").value };
+    var rows = DATA.plan.filter(function (r) {
+      if (q && (r.id + r.actividad + r.herramienta + r.cierre).toLowerCase().indexOf(q) === -1) return false;
+      if (extra.semana && r.semana !== extra.semana) return false;
+      if (extra.modo && r.modo !== extra.modo) return false;
+      if (extra.crit && r.crit !== extra.crit) return false;
+      if (extra.fase && r.fase !== extra.fase) return false;
+      if (extra.estado && st(r.id).estado !== extra.estado) return false;
+      return true;
+    });
+    document.getElementById("tblPlan").innerHTML = head() + "<tbody>" + rows.map(rowHtml).join("") + "</tbody>";
+    kpis(DATA.plan, document.getElementById("kpis-plan"));
+    kpis(DATA.plan, document.getElementById("kpis-ciso"));
+  }
+  function renderCad() {
+    var q = (document.getElementById("qCad").value || "").toLowerCase();
+    var rows = DATA.cad.filter(function (r) {
+      if (q && (r.id + r.actividad).toLowerCase().indexOf(q) === -1) return false;
+      var d = document.getElementById("fCadDia").value; if (d && r.dia !== d) return false;
+      var m = document.getElementById("fCadModo").value; if (m && r.modo !== m) return false;
+      var e = document.getElementById("fCadEst").value; if (e && st(r.id).estado !== e) return false;
+      return true;
+    });
+    document.getElementById("tblCad").innerHTML = head() + "<tbody>" + rows.map(rowHtml).join("") + "</tbody>";
+    kpis(DATA.cad, document.getElementById("kpis-cad"));
+  }
+  function renderVer() {
+    var all = DATA.plan.concat(DATA.cad).filter(function (r) { return r.modo === "Verifica IAM"; });
+    document.getElementById("tblVer").innerHTML = "<thead><tr><th scope='col'>ID</th><th scope='col'>Área</th><th scope='col'>Qué verificar</th><th scope='col'>Criterio de cierre</th><th scope='col'>Estado origen</th><th scope='col'>Resultado</th></tr></thead><tbody>" +
+      all.map(function (r) {
+        var s = st(r.id);
+        var opts = ["Pendiente","Evidencia recibida","Evidencia insuficiente","No ocurrio","No Aplica"].map(function (e) {
+          return "<option" + (s.verif === e ? " selected" : "") + ">" + e + "</option>";
+        }).join("");
+        return "<tr data-id='" + r.id + "'><td><strong>" + r.id + "</strong><br>" + chipCrit(r.crit) + "</td><td>" + esc(r.area) + "</td><td>" + esc(r.actividad) + "</td><td>" + esc(r.cierre) + "</td><td>" + esc(s.estado) + "</td><td><select data-f='verif'>" + opts + "</select></td></tr>";
+      }).join("") + "</tbody>";
+    var pending = all.filter(function (r) { var v = st(r.id).verif; return !v || v === "Pendiente" || v === "Evidencia insuficiente"; }).length;
+    document.getElementById("kpis-ver").innerHTML =
+      '<div class="kpi"><span>A verificar</span><b>' + all.length + "</b></div>" +
+      '<div class="kpi"><span>Sin evidencia suficiente</span><b>' + pending + "</b></div>";
+  }
+  function renderGeo() {
+    var all = DATA.plan.concat(DATA.cad);
+    var both = 0, entra = 0, mdi = 0;
+    var html = all.map(function (r) {
+      var ge = r.geo_entra === "GAP", gm = r.geo_mdi === "GAP";
+      if (ge && gm) both++;
+      if (!ge) entra++;
+      if (!gm) mdi++;
+      var gap = ge && gm ? "GAP ambas" : (ge || gm ? "Parcial" : "Cubierto");
+      return "<tr><td>" + r.id + "</td><td>" + esc(r.actividad) + "</td><td>" + esc(r.geo_entra) + "</td><td>" + esc(r.geo_mdi) + "</td><td>" + gap + "</td></tr>";
+    }).join("");
+    document.getElementById("tblGeo").innerHTML = "<thead><tr><th scope='col'>ID</th><th scope='col'>Actividad</th><th scope='col'>GEO Entra</th><th scope='col'>GEO MDI</th><th scope='col'>Brecha</th></tr></thead><tbody>" + html + "</tbody>";
+    document.getElementById("kpis-geo").innerHTML =
+      '<div class="kpi"><span>IDs</span><b>' + all.length + "</b></div>" +
+      '<div class="kpi"><span>GAP ambas GEO</span><b>' + both + "</b></div>" +
+      '<div class="kpi"><span>Código Entra</span><b>' + entra + "</b></div>" +
+      '<div class="kpi"><span>Código MDI</span><b>' + mdi + "</b></div>";
+  }
+  function renderRisk() {
+    var scope = document.getElementById("fRiskScope").value;
+    var show = document.getElementById("fRiskShow").value;
+    var rows = [];
+    if (scope !== "cad") rows = rows.concat(DATA.plan);
+    if (scope !== "plan") rows = rows.concat(DATA.cad);
+    rows = rows.map(function (r) { return { r: r, pr: pri(r), s: st(r.id) }; });
+    if (show === "abiertos") rows = rows.filter(function (x) { return openish(x.s.estado); });
+    if (show === "p0") rows = rows.filter(function (x) { return x.pr.p === 0; });
+    rows.sort(function (a, b) { return a.pr.p - b.pr.p || (a.r.crit === "Critica" ? 0 : 1) - (b.r.crit === "Critica" ? 0 : 1); });
+    var p0 = DATA.plan.filter(function (r) { return pri(r).p === 0; }).length;
+    var p1 = DATA.plan.filter(function (r) { return pri(r).p === 1 && openish(st(r.id).estado); }).length;
+    var na = DATA.plan.filter(function (r) { return st(r.id).estado === "No Aplica" && !st(r.id).riesgoHasta; }).length;
+    document.getElementById("kpis-risk").innerHTML =
+      '<div class="kpi"><span>P0 sprint abiertos</span><b>' + p0 + "</b></div>" +
+      '<div class="kpi"><span>P1 sprint abiertos</span><b>' + p1 + "</b></div>" +
+      '<div class="kpi"><span>No Aplica sin caducidad</span><b>' + na + "</b></div>" +
+      '<div class="kpi"><span>Accountable</span><b>' + (store._owner ? esc(store._owner) : "Sin nombrar") + "</b></div>";
+    document.getElementById("tblRisk").innerHTML = "<thead><tr><th scope='col'>Pri</th><th scope='col'>ID</th><th scope='col'>Actividad</th><th scope='col'>Residual si no cierra</th><th scope='col'>Impacto</th><th scope='col'>Estado</th><th scope='col'></th></tr></thead><tbody>" +
+      rows.map(function (x) {
+        return "<tr><td><span class='chip p" + Math.min(x.pr.p, 2) + "'>" + x.pr.label + "</span></td><td>" + x.r.id + "<br>" + chipCrit(x.r.crit) + "</td><td>" + esc(x.r.actividad) + "</td><td>" + esc(x.r.residual) + "</td><td>" + esc(x.r.impacto) + " / " + esc(x.r.probabilidad) + "</td><td>" + esc(x.s.estado) + "</td><td><button type='button' class='ghost' data-dlg='" + x.r.id + "'>Criterio</button></td></tr>";
+      }).join("") + "</tbody>";
+  }
+
+  function refreshAll() { renderPlan(); renderCad(); renderVer(); renderGeo(); renderRisk(); meta(); syncMetaFields(); }
+
+  function knownIds() {
+    var o = {};
+    DATA.plan.concat(DATA.cad).forEach(function (r) { o[r.id] = r; });
+    return o;
+  }
+  function csvEscape(c) { return '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"'; }
+  function toCsv(rows) { return rows.map(function (row) { return row.map(csvEscape).join(","); }).join("\n"); }
+  function download(name, blob) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  }
+  function progressRows() {
+    var rows = [["id","estado","responsable","evidencia","verificacion","riesgo_hasta","notas"]];
+    DATA.plan.concat(DATA.cad).forEach(function (r) {
+      var s = st(r.id);
+      rows.push([r.id, s.estado, s.resp, s.evid, s.verif || "", s.riesgoHasta || "", s.notas || ""]);
+    });
+    return rows;
+  }
+  function parseCsv(text) {
+    var lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(function (l) { return l.trim(); });
+    if (!lines.length) return { err: "CSV vacío" };
+    function split(line) {
+      var out = [], cur = "", q = false;
+      for (var i = 0; i < line.length; i++) {
+        var ch = line.charAt(i);
+        if (q) {
+          if (ch === '"' && line.charAt(i + 1) === '"') { cur += '"'; i++; }
+          else if (ch === '"') q = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') q = true;
+          else if (ch === ",") { out.push(cur); cur = ""; }
+          else cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+    var header = split(lines[0]).map(function (h) { return h.trim().toLowerCase(); });
+    var map = { id: "id", estado: "estado", status: "estado", responsable: "resp", owner: "resp", evidencia: "evid", evidence: "evid", verificacion: "verif", verification: "verif", riesgo_hasta: "riesgoHasta", risk_until: "riesgoHasta", notas: "notas", notes: "notas" };
+    var idx = {};
+    header.forEach(function (h, i) { if (map[h]) idx[map[h]] = i; });
+    if (idx.id == null) return { err: "Falta columna id" };
+    var recs = [];
+    for (var r = 1; r < lines.length; r++) {
+      var cols = split(lines[r]);
+      recs.push({
+        id: (cols[idx.id] || "").trim(),
+        estado: idx.estado != null ? (cols[idx.estado] || "").trim() : "",
+        resp: idx.resp != null ? (cols[idx.resp] || "").trim() : "",
+        evid: idx.evid != null ? (cols[idx.evid] || "").trim() : "",
+        verif: idx.verif != null ? (cols[idx.verif] || "").trim() : "",
+        riesgoHasta: idx.riesgoHasta != null ? (cols[idx.riesgoHasta] || "").trim() : "",
+        notas: idx.notas != null ? (cols[idx.notas] || "").trim() : ""
+      });
+    }
+    return { recs: recs };
+  }
+  function report(msg) {
+    var el = document.getElementById("importReport");
+    el.hidden = false;
+    el.textContent = msg;
+    live(msg);
+  }
+  function applyRecord(rec, ids, stats) {
+    if (!rec.id || !ids[rec.id]) { stats.skip.push(rec.id || "(vacío)"); return; }
+    var s = st(rec.id);
+    var ESTOK = { Pendiente:1, "En Progreso":1, Completado:1, Bloqueado:1, "No Aplica":1, Verificado:1 };
+    if (rec.estado) {
+      if (!ESTOK[rec.estado]) { stats.err.push(rec.id + ": estado inválido"); return; }
+      var err = canClose(rec.id, rec.estado, rec.evid || s.evid, rec.riesgoHasta || s.riesgoHasta);
+      if ((rec.estado === "Completado" || rec.estado === "Verificado") && err) { stats.err.push(rec.id + ": " + err); return; }
+      s.estado = rec.estado;
+    }
+    if (rec.resp != null && rec.resp !== "") s.resp = rec.resp;
+    if (rec.evid != null && rec.evid !== "") s.evid = rec.evid;
+    if (rec.verif != null && rec.verif !== "") s.verif = rec.verif;
+    if (rec.riesgoHasta != null && rec.riesgoHasta !== "") s.riesgoHasta = rec.riesgoHasta;
+    if (rec.notas != null && rec.notas !== "") s.notas = rec.notas;
+    stats.ok++;
+  }
+  ["qPlan","fSem","fModo","fCrit","fEst","fFase","qCad","fCadDia","fCadModo","fCadEst","fRiskShow","fRiskScope"].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.addEventListener("input", refreshAll);
+    el.addEventListener("change", refreshAll);
+  });
+  bind(document.getElementById("tblPlan"));
+  bind(document.getElementById("tblCad"));
+  bind(document.getElementById("tblVer"));
+  document.getElementById("tblRisk").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-dlg]");
+    if (!b) return;
+    var id = b.getAttribute("data-dlg");
+    var r = DATA.plan.concat(DATA.cad).filter(function (x) { return x.id === id; })[0];
+    if (r) openDlg(r);
+  });
+
+  document.getElementById("btnCsv").addEventListener("click", function () {
+    download("tracker-iam-progreso.csv", new Blob(["\uFEFF" + toCsv(progressRows())], { type: "text/csv;charset=utf-8" }));
+  });
+  document.getElementById("btnExportCsvUso").addEventListener("click", function () {
+    download("tracker-iam-progreso.csv", new Blob(["\uFEFF" + toCsv(progressRows())], { type: "text/csv;charset=utf-8" }));
+  });
+  document.getElementById("btnTplCsv").addEventListener("click", function () {
+    var rows = [["id","estado","responsable","evidencia","verificacion","riesgo_hasta","notas"]];
+    DATA.plan.concat(DATA.cad).forEach(function (r) { rows.push([r.id, "Pendiente", "", "", "", "", ""]); });
+    download("tracker-iam-plantilla.csv", new Blob(["\uFEFF" + toCsv(rows)], { type: "text/csv;charset=utf-8" }));
+  });
+  document.getElementById("btnExportJson").addEventListener("click", function () {
+    var payload = { version: 2, exported: new Date().toISOString(), alias: store._alias || "", owner: store._owner || "", start: store._start || "", items: {} };
+    DATA.plan.concat(DATA.cad).forEach(function (r) { payload.items[r.id] = st(r.id); });
+    download("tracker-iam-estado.json", new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+  });
+  document.getElementById("fileJson").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(reader.result);
+        if (!obj || typeof obj !== "object") throw new Error("JSON inválido");
+        if (!confirm("¿Reemplazar el estado local por este JSON?")) return;
+        var next = { _alias: obj.alias || obj._alias || "", _owner: obj.owner || obj._owner || "", _start: obj.start || obj._start || "" };
+        var items = obj.items || obj;
+        Object.keys(store).forEach(function (k) { delete store[k]; });
+        store._alias = next._alias; store._owner = next._owner; store._start = next._start;
+        var ids = knownIds();
+        var stats = { ok: 0, skip: [], err: [] };
+        Object.keys(items).forEach(function (k) {
+          if (k.charAt(0) === "_") return;
+          var it = items[k];
+          if (!it || typeof it !== "object") return;
+          applyRecord({ id: k, estado: it.estado, resp: it.resp, evid: it.evid, verif: it.verif, riesgoHasta: it.riesgoHasta, notas: it.notas }, ids, stats);
+        });
+        save(); refreshAll();
+        report("JSON cargado. Actualizadas: " + stats.ok + ". Ignoradas: " + (stats.skip.length ? stats.skip.join(", ") : "ninguna") + ". Errores: " + (stats.err.length ? stats.err.join("; ") : "ninguno") + ".");
+      } catch (err) { report("No se pudo leer el JSON: " + err.message); }
+    };
+    reader.readAsText(f, "utf-8");
+  });
+  document.getElementById("fileCsv").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var parsed = parseCsv(reader.result);
+      if (parsed.err) { report(parsed.err); return; }
+      var ids = knownIds();
+      var stats = { ok: 0, skip: [], err: [] };
+      parsed.recs.forEach(function (rec) { applyRecord(rec, ids, stats); });
+      save(); refreshAll();
+      report("CSV fusionado. Actualizadas: " + stats.ok + ". Ignoradas: " + (stats.skip.length ? stats.skip.join(", ") : "ninguna") + ". Errores: " + (stats.err.length ? stats.err.join("; ") : "ninguno") + ".");
+    };
+    reader.readAsText(f, "utf-8");
+  });
+  document.getElementById("btnReset").addEventListener("click", function () {
+    if (!confirm("¿Borrar estados locales de este navegador?")) return;
+    var start = store._start, owner = store._owner, alias = store._alias;
+    store = { _start: start, _owner: owner, _alias: alias }; save(); refreshAll();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && document.getElementById("dlg").open) document.getElementById("dlg").close();
+  });
+  refreshAll();
+})();
+</script>
+</body>
+</html>
